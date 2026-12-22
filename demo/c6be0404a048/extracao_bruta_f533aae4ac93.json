@@ -1,0 +1,440 @@
+{
+  "arquivo_sha256": "c6be0404a048f27e0db25645e6711c09e78cf7d18ddf0ffabad353e86f461077",
+  "gerado_em": "2026-12-21T22:21:33.649983+00:00",
+  "provedor": "anthropic",
+  "modelo": "claude-sonnet-5-5",
+  "blocos": [
+    {
+      "pagina_inicial": 1,
+      "pagina_final": 2,
+      "extracao": {
+        "paginas": [
+          {
+            "pagina": 1,
+            "situacao": "com_itens",
+            "observacao": "Tabela com colunas Fosco, Brilhante e Dourado; LMN-200 tem traço em Dourado."
+          },
+          {
+            "pagina": 2,
+            "situacao": "com_itens",
+            "observacao": "Continuação da tabela; rodapé com condições comerciais."
+          }
+        ],
+        "cabecalho": {
+          "fornecedor": "Distribuidora Lume",
+          "tabela_versao": "Tabela 3",
+          "versao_substituida": "",
+          "vigencia_texto": "Valida de 01/04/2030 a 31/10/2030",
+          "moeda_texto": "Precos em R$ por unidade"
+        },
+        "itens": [
+          {
+            "pagina": 1,
+            "codigo": "LMN-100",
+            "produto": "Pendente Lume",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "diam. 30",
+            "acabamento": "Fosco",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "520,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "LMN-100 Pendente Lume diam. 30 520,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "LMN-100",
+            "produto": "Pendente Lume",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "diam. 30",
+            "acabamento": "Brilhante",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "560,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "LMN-100 Pendente Lume diam. 30 560,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "LMN-100",
+            "produto": "Pendente Lume",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "diam. 30",
+            "acabamento": "Dourado",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "690,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "LMN-100 Pendente Lume diam. 30 690,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "LMN-110",
+            "produto": "Pendente Lume",
+            "produto_inferido_do_contexto": true,
+            "configuracao": "",
+            "medidas_cm": "diam. 45",
+            "acabamento": "Fosco",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "710,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "LMN-110 diam. 45 710,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "LMN-110",
+            "produto": "Pendente Lume",
+            "produto_inferido_do_contexto": true,
+            "configuracao": "",
+            "medidas_cm": "diam. 45",
+            "acabamento": "Brilhante",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "760,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "LMN-110 diam. 45 760,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "LMN-110",
+            "produto": "Pendente Lume",
+            "produto_inferido_do_contexto": true,
+            "configuracao": "",
+            "medidas_cm": "diam. 45",
+            "acabamento": "Dourado",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "940,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "LMN-110 diam. 45 940,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "LMN-200",
+            "produto": "Arandela Lume",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "15 x 10",
+            "acabamento": "Fosco",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "340,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "LMN-200 Arandela Lume 15 x 10 340,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "LMN-200",
+            "produto": "Arandela Lume",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "15 x 10",
+            "acabamento": "Brilhante",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "365,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "LMN-200 Arandela Lume 15 x 10 365,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "LMN-200",
+            "produto": "Arandela Lume",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "15 x 10",
+            "acabamento": "Dourado",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "-",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "LMN-200 Arandela Lume 15 x 10 -",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "LMN-210",
+            "produto": "Arandela Lume",
+            "produto_inferido_do_contexto": true,
+            "configuracao": "",
+            "medidas_cm": "20 x 12",
+            "acabamento": "Fosco",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "410,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "LMN-210 20 x 12 410,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "LMN-210",
+            "produto": "Arandela Lume",
+            "produto_inferido_do_contexto": true,
+            "configuracao": "",
+            "medidas_cm": "20 x 12",
+            "acabamento": "Brilhante",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "440,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "LMN-210 20 x 12 440,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "LMN-210",
+            "produto": "Arandela Lume",
+            "produto_inferido_do_contexto": true,
+            "configuracao": "",
+            "medidas_cm": "20 x 12",
+            "acabamento": "Dourado",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "560,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "LMN-210 20 x 12 560,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "LMN-300",
+            "produto": "Plafon Lume",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "40 x 40",
+            "acabamento": "Fosco",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "1.080,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "LMN-300 Plafon Lume 40 x 40 1.080,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "LMN-300",
+            "produto": "Plafon Lume",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "40 x 40",
+            "acabamento": "Brilhante",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "1.150,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "LMN-300 Plafon Lume 40 x 40 1.150,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "LMN-300",
+            "produto": "Plafon Lume",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "40 x 40",
+            "acabamento": "Dourado",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "consulte",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "LMN-300 Plafon Lume 40 x 40 consulte",
+                "papel": "valor"
+              }
+            ]
+          }
+        ],
+        "notas": [
+          {
+            "pagina": 1,
+            "tipo": "vigencia",
+            "texto": "Valida de 01/04/2030 a 31/10/2030",
+            "codigos_referidos": [],
+            "atributos_referidos": "",
+            "valor_anterior_texto": "",
+            "valor_novo_texto": "",
+            "datas_texto": [
+              "01/04/2030",
+              "31/10/2030"
+            ]
+          },
+          {
+            "pagina": 2,
+            "tipo": "condicao_comercial",
+            "texto": "Precos em R$ por unidade, validos de 01/04/2030 a 31/10/2030. IPI nao incluso. Frete FOB. Pagamento em 28 dias.",
+            "codigos_referidos": [],
+            "atributos_referidos": "",
+            "valor_anterior_texto": "",
+            "valor_novo_texto": "",
+            "datas_texto": [
+              "01/04/2030",
+              "31/10/2030"
+            ]
+          }
+        ],
+        "contexto_para_proximo_bloco": ""
+      }
+    }
+  ],
+  "chamadas": [
+    {
+      "paginas": [
+        1,
+        2
+      ],
+      "modelo_que_respondeu": "claude-sonnet-5-5",
+      "id_requisicao": "msg_011CiFehuKyYjoa2WyBMbKgK",
+      "tokens_entrada_estimados": 7047,
+      "tokens_entrada": 7047,
+      "tokens_saida": 3069,
+      "tentativas_de_validacao": 1,
+      "duracao_s": 15.2,
+      "custo_usd": "0.044784"
+    }
+  ]
+}

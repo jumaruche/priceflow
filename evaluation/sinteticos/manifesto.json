@@ -1,0 +1,68 @@
+{
+  "documentos": [
+    {
+      "id": "S1",
+      "arquivo": "sintetico_1_tabela_textual.pdf",
+      "layout": "tabela textual com colunas de preço",
+      "sha256": "13137b7c94bbf592e8e27c9572c0827dee92eefb5af667cc2050f13512c4a6c3",
+      "paginas": 3,
+      "combinacoes_esperadas": 15,
+      "tipos_de_pagina_na_ingestao_local": {
+        "1": "textual",
+        "2": "textual",
+        "3": "textual"
+      },
+      "caracteres_de_texto_por_pagina": {
+        "1": 503,
+        "2": 222,
+        "3": 246
+      },
+      "excecoes_planejadas": [
+        "CORRECAO_DOCUMENTAL",
+        "DESCONTINUACAO_PROGRAMADA",
+        "PRECO_ATIPICO",
+        "PROMOCAO_COM_VIGENCIA"
+      ],
+      "descricao_do_layout": "Tabela com cabeçalho de colunas; nome do produto omitido em linhas seguintes; continuação na página 2; notas de correção, promoção e descontinuação na página 3; valores com e sem centavos; 'consulte' e traço; anomalia de preço sem correção expressa."
+    },
+    {
+      "id": "S2",
+      "arquivo": "sintetico_2_blocos.pdf",
+      "layout": "cartões em blocos de duas colunas",
+      "sha256": "da10d695a07fead0357d76956293bfb089327651e8fef034935258368056f791",
+      "paginas": 2,
+      "combinacoes_esperadas": 13,
+      "tipos_de_pagina_na_ingestao_local": {
+        "1": "textual",
+        "2": "textual"
+      },
+      "caracteres_de_texto_por_pagina": {
+        "1": 642,
+        "2": 552
+      },
+      "excecoes_planejadas": [
+        "CORRECAO_DOCUMENTAL",
+        "PROMOCAO_COM_VIGENCIA"
+      ],
+      "descricao_do_layout": "Cartões por produto em duas colunas; código e medidas dentro do cartão; opção e valor com pontilhado; marca de nota (*) colada ao nome da opção; vigência com início e fim; produto que continua na página 2 com cabeçalho; correção sem o valor antigo."
+    },
+    {
+      "id": "S3",
+      "arquivo": "sintetico_3_digitalizado.pdf",
+      "layout": "documento digitalizado (somente imagem, com ruído)",
+      "sha256": "c6be0404a048f27e0db25645e6711c09e78cf7d18ddf0ffabad353e86f461077",
+      "paginas": 2,
+      "combinacoes_esperadas": 15,
+      "tipos_de_pagina_na_ingestao_local": {
+        "1": "imagem",
+        "2": "imagem"
+      },
+      "caracteres_de_texto_por_pagina": {
+        "1": 0,
+        "2": 0
+      },
+      "excecoes_planejadas": [],
+      "descricao_do_layout": "Todas as páginas são imagem (rotação leve, ruído, desfoque); tabela simples com traço e 'consulte'; produto que continua na página 2."
+    }
+  ]
+}

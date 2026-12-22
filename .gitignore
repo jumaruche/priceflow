@@ -1,0 +1,51 @@
+# Segredos
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Documentos de entrada e artefatos gerados (PDFs não vão para o Git sem autorização)
+*.pdf
+*.xlsx
+inputs/*
+!inputs/.gitkeep
+outputs/*
+!outputs/.gitkeep
+
+# Demonstração (M6): só documentos SINTÉTICOS (inventados) e as respostas armazenadas deles.
+# O PDF do case e as respostas dele nunca entram aqui.
+!demo/**
+!demo/**/*.pdf
+*.db
+*.sqlite3
+*.log
+
+# Dados sensíveis do case: gabarito e especificação (reproduzem valores do PDF)
+tests/golden/*
+!tests/golden/README.md
+docs/especificacao.md
+
+# Entrega (M7): a planilha do case é dado do case; só o índice (LEIAME_ENTREGA.md) vai para o Git
+entrega/*.xlsx
+
+# Editor e sistema
+.vscode/
+.idea/
+.claude/settings.local.json
+Thumbs.db
+.DS_Store
+
+# Relatório da M5: reproduz valores e códigos do PDF do case
+docs/relatorio_avaliacao_m5.md
+docs/relatorio_avaliacao_m5_case_v1.md

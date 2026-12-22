@@ -1,0 +1,16 @@
+[theme]
+base = "light"
+primaryColor = "#4F5B2A"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F5F1"
+textColor = "#23272B"
+font = "sans serif"
+
+[server]
+# Sem login: a interface só escuta neste computador. Para abrir a outras máquinas, mude por sua conta e risco.
+address = "localhost"
+headless = true
+maxUploadSize = 25
+
+[browser]
+gatherUsageStats = false

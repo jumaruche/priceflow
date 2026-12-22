@@ -1,0 +1,371 @@
+{
+  "metadados": {
+    "schema_version": "1.0",
+    "descricao": "Gabarito sintético POR CONSTRUÇÃO: escrito junto com o documento a partir dos dados inventados, nunca de saída de modelo ou do pipeline.",
+    "arquivo": "sintetico_3_digitalizado.pdf",
+    "sha256": "c6be0404a048f27e0db25645e6711c09e78cf7d18ddf0ffabad353e86f461077",
+    "fornecedor": "Distribuidora Lume",
+    "tabela": "3",
+    "vigencia_inicio": "2030-04-01",
+    "moeda": "BRL",
+    "referencia_preco": "2030-04-01",
+    "paginas": 2,
+    "pagina_digitalizada": [
+      1,
+      2
+    ],
+    "layout": "documento digitalizado (somente imagem, com ruído)",
+    "descricao_do_layout": "Todas as páginas são imagem (rotação leve, ruído, desfoque); tabela simples com traço e 'consulte'; produto que continua na página 2."
+  },
+  "contagens_esperadas": {
+    "familias": 3,
+    "codigos": 5,
+    "combinacoes": 15,
+    "precos_numericos": 13,
+    "sob_consulta": 1,
+    "indisponiveis": 1,
+    "combinacoes_por_pagina": {
+      "1": 9,
+      "2": 6
+    }
+  },
+  "condicoes_comerciais": {
+    "pagina": 1,
+    "preco_inclui_ipi": false,
+    "frete": "FOB",
+    "pagamento_dias": 28
+  },
+  "registros": [
+    {
+      "id": "LMN-100|Fosco",
+      "codigo": "LMN-100",
+      "produto": "Pendente Lume",
+      "configuracao": null,
+      "medidas_cm": "diam. 30",
+      "variacao": "Fosco",
+      "acabamento": "Fosco",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 52000,
+      "preco_reconciliado_centavos": 52000,
+      "valor_fonte": "520,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-04-01",
+      "vigencia_fim": "2030-10-31",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "LMN-100|Brilhante",
+      "codigo": "LMN-100",
+      "produto": "Pendente Lume",
+      "configuracao": null,
+      "medidas_cm": "diam. 30",
+      "variacao": "Brilhante",
+      "acabamento": "Brilhante",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 56000,
+      "preco_reconciliado_centavos": 56000,
+      "valor_fonte": "560,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-04-01",
+      "vigencia_fim": "2030-10-31",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "LMN-100|Dourado",
+      "codigo": "LMN-100",
+      "produto": "Pendente Lume",
+      "configuracao": null,
+      "medidas_cm": "diam. 30",
+      "variacao": "Dourado",
+      "acabamento": "Dourado",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 69000,
+      "preco_reconciliado_centavos": 69000,
+      "valor_fonte": "690,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-04-01",
+      "vigencia_fim": "2030-10-31",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "LMN-110|Fosco",
+      "codigo": "LMN-110",
+      "produto": "Pendente Lume",
+      "configuracao": null,
+      "medidas_cm": "diam. 45",
+      "variacao": "Fosco",
+      "acabamento": "Fosco",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 71000,
+      "preco_reconciliado_centavos": 71000,
+      "valor_fonte": "710,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-04-01",
+      "vigencia_fim": "2030-10-31",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "LMN-110|Brilhante",
+      "codigo": "LMN-110",
+      "produto": "Pendente Lume",
+      "configuracao": null,
+      "medidas_cm": "diam. 45",
+      "variacao": "Brilhante",
+      "acabamento": "Brilhante",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 76000,
+      "preco_reconciliado_centavos": 76000,
+      "valor_fonte": "760,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-04-01",
+      "vigencia_fim": "2030-10-31",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "LMN-110|Dourado",
+      "codigo": "LMN-110",
+      "produto": "Pendente Lume",
+      "configuracao": null,
+      "medidas_cm": "diam. 45",
+      "variacao": "Dourado",
+      "acabamento": "Dourado",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 94000,
+      "preco_reconciliado_centavos": 94000,
+      "valor_fonte": "940,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-04-01",
+      "vigencia_fim": "2030-10-31",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "LMN-200|Fosco",
+      "codigo": "LMN-200",
+      "produto": "Arandela Lume",
+      "configuracao": null,
+      "medidas_cm": "15 x 10",
+      "variacao": "Fosco",
+      "acabamento": "Fosco",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 34000,
+      "preco_reconciliado_centavos": 34000,
+      "valor_fonte": "340,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-04-01",
+      "vigencia_fim": "2030-10-31",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "LMN-200|Brilhante",
+      "codigo": "LMN-200",
+      "produto": "Arandela Lume",
+      "configuracao": null,
+      "medidas_cm": "15 x 10",
+      "variacao": "Brilhante",
+      "acabamento": "Brilhante",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 36500,
+      "preco_reconciliado_centavos": 36500,
+      "valor_fonte": "365,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-04-01",
+      "vigencia_fim": "2030-10-31",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "LMN-200|Dourado",
+      "codigo": "LMN-200",
+      "produto": "Arandela Lume",
+      "configuracao": null,
+      "medidas_cm": "15 x 10",
+      "variacao": "Dourado",
+      "acabamento": "Dourado",
+      "grade_tecido": null,
+      "preco_impresso_centavos": null,
+      "preco_reconciliado_centavos": null,
+      "valor_fonte": "—",
+      "tipo_preco": "indisponivel",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-04-01",
+      "vigencia_fim": "2030-10-31",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "LMN-210|Fosco",
+      "codigo": "LMN-210",
+      "produto": "Arandela Lume",
+      "configuracao": null,
+      "medidas_cm": "20 x 12",
+      "variacao": "Fosco",
+      "acabamento": "Fosco",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 41000,
+      "preco_reconciliado_centavos": 41000,
+      "valor_fonte": "410,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-04-01",
+      "vigencia_fim": "2030-10-31",
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "LMN-210|Brilhante",
+      "codigo": "LMN-210",
+      "produto": "Arandela Lume",
+      "configuracao": null,
+      "medidas_cm": "20 x 12",
+      "variacao": "Brilhante",
+      "acabamento": "Brilhante",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 44000,
+      "preco_reconciliado_centavos": 44000,
+      "valor_fonte": "440,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-04-01",
+      "vigencia_fim": "2030-10-31",
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "LMN-210|Dourado",
+      "codigo": "LMN-210",
+      "produto": "Arandela Lume",
+      "configuracao": null,
+      "medidas_cm": "20 x 12",
+      "variacao": "Dourado",
+      "acabamento": "Dourado",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 56000,
+      "preco_reconciliado_centavos": 56000,
+      "valor_fonte": "560,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-04-01",
+      "vigencia_fim": "2030-10-31",
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "LMN-300|Fosco",
+      "codigo": "LMN-300",
+      "produto": "Plafon Lume",
+      "configuracao": null,
+      "medidas_cm": "40 x 40",
+      "variacao": "Fosco",
+      "acabamento": "Fosco",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 108000,
+      "preco_reconciliado_centavos": 108000,
+      "valor_fonte": "1.080,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-04-01",
+      "vigencia_fim": "2030-10-31",
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "LMN-300|Brilhante",
+      "codigo": "LMN-300",
+      "produto": "Plafon Lume",
+      "configuracao": null,
+      "medidas_cm": "40 x 40",
+      "variacao": "Brilhante",
+      "acabamento": "Brilhante",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 115000,
+      "preco_reconciliado_centavos": 115000,
+      "valor_fonte": "1.150,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-04-01",
+      "vigencia_fim": "2030-10-31",
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "LMN-300|Dourado",
+      "codigo": "LMN-300",
+      "produto": "Plafon Lume",
+      "configuracao": null,
+      "medidas_cm": "40 x 40",
+      "variacao": "Dourado",
+      "acabamento": "Dourado",
+      "grade_tecido": null,
+      "preco_impresso_centavos": null,
+      "preco_reconciliado_centavos": null,
+      "valor_fonte": "consulte",
+      "tipo_preco": "sob_consulta",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-04-01",
+      "vigencia_fim": "2030-10-31",
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2
+      ],
+      "alertas_esperados": []
+    }
+  ],
+  "vigencias_especiais": []
+}

@@ -1,0 +1,421 @@
+{
+  "arquivo_sha256": "da10d695a07fead0357d76956293bfb089327651e8fef034935258368056f791",
+  "gerado_em": "2026-12-21T22:21:13.361333+00:00",
+  "provedor": "anthropic",
+  "modelo": "claude-sonnet-5-5",
+  "blocos": [
+    {
+      "pagina_inicial": 1,
+      "pagina_final": 2,
+      "extracao": {
+        "paginas": [
+          {
+            "pagina": 1,
+            "situacao": "com_itens",
+            "observacao": ""
+          },
+          {
+            "pagina": 2,
+            "situacao": "com_itens",
+            "observacao": ""
+          }
+        ],
+        "cabecalho": {
+          "fornecedor": "Atelier Pedra & Madeira",
+          "tabela_versao": "Tabela 7",
+          "versao_substituida": "",
+          "vigencia_texto": "Tabela válida de 10/03/2030 a 30/09/2030.",
+          "moeda_texto": "Valores em R$ por unidade."
+        },
+        "itens": [
+          {
+            "pagina": 1,
+            "codigo": "ORV-30",
+            "produto": "Banco Orvalho",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "120 × 35 × 45",
+            "acabamento": "Freixo",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "1.890,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "Freixo . . . . . . . . . . . . 1.890,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "ORV-30",
+            "produto": "Banco Orvalho",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "120 × 35 × 45",
+            "acabamento": "Jacarandá",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "2.140,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "Jacarandá . . . . . . . . . . . . 2.140,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "ORV-30",
+            "produto": "Banco Orvalho",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "120 × 35 × 45",
+            "acabamento": "Pátina cinza*",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "1.760,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "Pátina cinza* . . . . . . . . . . . . 1.760,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "CER-90",
+            "produto": "Console Cerrado",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "90 × 30 × 80",
+            "acabamento": "Freixo",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "3.470,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "Freixo . . . . . . . . . . . . 3.470,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "CER-90",
+            "produto": "Console Cerrado",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "90 × 30 × 80",
+            "acabamento": "Jacarandá",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "3.920,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "Jacarandá . . . . . . . . . . . . 3.920,00",
+                "papel": "valor"
+              },
+              {
+                "pagina": 2,
+                "trecho": "Console Cerrado em Jacarandá custa R$ 3.990,00",
+                "papel": "correcao"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "CER-200",
+            "produto": "Mesa de jantar Cerrado",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "200 × 90 × 75",
+            "acabamento": "Freixo",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "7.850,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "Freixo . . . . . . . . . . . . 7.850,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "CER-200",
+            "produto": "Mesa de jantar Cerrado",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "200 × 90 × 75",
+            "acabamento": "Jacarandá",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "8.690,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "Jacarandá . . . . . . . . . . . . 8.690,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "CER-200",
+            "produto": "Mesa de jantar Cerrado",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "200 × 90 × 75",
+            "acabamento": "Pátina cinza",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "7.390,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "Pátina cinza . . . . . . . . . . . . 7.390,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "CER-220",
+            "produto": "Mesa de jantar Cerrado",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "220 × 100 × 75",
+            "acabamento": "Freixo",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "9.120,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "Freixo . . . . . . . . . . . . 9.120,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "CER-220",
+            "produto": "Mesa de jantar Cerrado",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "220 × 100 × 75",
+            "acabamento": "Jacarandá",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "—",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "Jacarandá . . . . . . . . . . . . —",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "CER-220",
+            "produto": "Mesa de jantar Cerrado",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "220 × 100 × 75",
+            "acabamento": "Pátina cinza",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "8.560,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "Pátina cinza . . . . . . . . . . . . 8.560,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "PET-01",
+            "produto": "Luminária Pétala",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "ø 40",
+            "acabamento": "Latão",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "R$ 980",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "Latão . . . . . . . . . . . . R$ 980",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "PET-01",
+            "produto": "Luminária Pétala",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "ø 40",
+            "acabamento": "Cobre",
+            "grade_tecido": "",
+            "precos": [
+              {
+                "texto": "a consultar",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "Cobre . . . . . . . . . . . . a consultar",
+                "papel": "valor"
+              }
+            ]
+          }
+        ],
+        "notas": [
+          {
+            "pagina": 1,
+            "tipo": "vigencia",
+            "texto": "Tabela válida de 10/03/2030 a 30/09/2030. Valores em R$ por unidade.",
+            "codigos_referidos": [],
+            "atributos_referidos": "",
+            "valor_anterior_texto": "",
+            "valor_novo_texto": "",
+            "datas_texto": [
+              "10/03/2030",
+              "30/09/2030"
+            ]
+          },
+          {
+            "pagina": 1,
+            "tipo": "condicao_comercial",
+            "texto": "IPI incluso nos preços. Frete CIF. Prazo de produção: 30 dias úteis.",
+            "codigos_referidos": [],
+            "atributos_referidos": "",
+            "valor_anterior_texto": "",
+            "valor_novo_texto": "",
+            "datas_texto": []
+          },
+          {
+            "pagina": 2,
+            "tipo": "promocao",
+            "texto": "* Banco Orvalho em Pátina cinza: preço de lançamento válido até 30/04/2030; a partir de 01/05/2030 R$ 1.960,00.",
+            "codigos_referidos": [
+              "ORV-30"
+            ],
+            "atributos_referidos": "Pátina cinza",
+            "valor_anterior_texto": "1.760,00",
+            "valor_novo_texto": "R$ 1.960,00",
+            "datas_texto": [
+              "30/04/2030",
+              "01/05/2030"
+            ]
+          },
+          {
+            "pagina": 2,
+            "tipo": "correcao",
+            "texto": "Atenção: Console Cerrado em Jacarandá custa R$ 3.990,00 (e não o valor impresso na página 1).",
+            "codigos_referidos": [
+              "CER-90"
+            ],
+            "atributos_referidos": "Jacarandá",
+            "valor_anterior_texto": "3.920,00",
+            "valor_novo_texto": "R$ 3.990,00",
+            "datas_texto": []
+          }
+        ],
+        "contexto_para_proximo_bloco": ""
+      }
+    }
+  ],
+  "chamadas": [
+    {
+      "paginas": [
+        1,
+        2
+      ],
+      "modelo_que_respondeu": "claude-sonnet-5-5",
+      "id_requisicao": "msg_011CiFegLWEw5CQXjnN7C5vu",
+      "tokens_entrada_estimados": 7716,
+      "tokens_entrada": 7716,
+      "tokens_saida": 3166,
+      "tentativas_de_validacao": 1,
+      "duracao_s": 15.35,
+      "custo_usd": "0.047092"
+    }
+  ]
+}

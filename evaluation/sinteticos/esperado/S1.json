@@ -1,0 +1,410 @@
+{
+  "metadados": {
+    "schema_version": "1.0",
+    "descricao": "Gabarito sintético POR CONSTRUÇÃO: escrito junto com o documento a partir dos dados inventados, nunca de saída de modelo ou do pipeline.",
+    "arquivo": "sintetico_1_tabela_textual.pdf",
+    "sha256": "13137b7c94bbf592e8e27c9572c0827dee92eefb5af667cc2050f13512c4a6c3",
+    "fornecedor": "Marcenaria Aurora",
+    "tabela": "12",
+    "vigencia_inicio": "2030-02-15",
+    "moeda": "BRL",
+    "referencia_preco": "2030-02-15",
+    "paginas": 3,
+    "pagina_digitalizada": [],
+    "layout": "tabela textual com colunas de preço",
+    "descricao_do_layout": "Tabela com cabeçalho de colunas; nome do produto omitido em linhas seguintes; continuação na página 2; notas de correção, promoção e descontinuação na página 3; valores com e sem centavos; 'consulte' e traço; anomalia de preço sem correção expressa."
+  },
+  "contagens_esperadas": {
+    "familias": 3,
+    "codigos": 5,
+    "combinacoes": 15,
+    "precos_numericos": 13,
+    "sob_consulta": 1,
+    "indisponiveis": 1,
+    "combinacoes_por_pagina": {
+      "1": 9,
+      "2": 6
+    }
+  },
+  "condicoes_comerciais": {
+    "pagina": 1,
+    "ipi_percentual": null,
+    "preco_inclui_ipi": true,
+    "producao_dias_uteis": null,
+    "sinal_percentual": 50,
+    "desconto_a_vista_percentual": 5,
+    "entrega": "30 dias corridos",
+    "frete": "por conta do cliente"
+  },
+  "registros": [
+    {
+      "id": "TLX-10|Carvalho",
+      "codigo": "TLX-10",
+      "produto": "Estante Tulipa",
+      "configuracao": null,
+      "medidas_cm": "180 × 40 × 200",
+      "variacao": "Carvalho",
+      "acabamento": "Carvalho",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 489000,
+      "preco_reconciliado_centavos": 489000,
+      "valor_fonte": "4.890,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-02-15",
+      "vigencia_fim": null,
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "TLX-10|Nogueira",
+      "codigo": "TLX-10",
+      "produto": "Estante Tulipa",
+      "configuracao": null,
+      "medidas_cm": "180 × 40 × 200",
+      "variacao": "Nogueira",
+      "acabamento": "Nogueira",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 525000,
+      "preco_reconciliado_centavos": 525000,
+      "valor_fonte": "5.250,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-02-15",
+      "vigencia_fim": null,
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "TLX-10|Laca branca",
+      "codigo": "TLX-10",
+      "produto": "Estante Tulipa",
+      "configuracao": null,
+      "medidas_cm": "180 × 40 × 200",
+      "variacao": "Laca branca",
+      "acabamento": "Laca branca",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 432000,
+      "preco_reconciliado_centavos": 432000,
+      "valor_fonte": "4.320,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-02-15",
+      "vigencia_fim": null,
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "TLX-11|Carvalho",
+      "codigo": "TLX-11",
+      "produto": "Estante Tulipa",
+      "configuracao": null,
+      "medidas_cm": "120 × 40 × 200",
+      "variacao": "Carvalho",
+      "acabamento": "Carvalho",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 398000,
+      "preco_reconciliado_centavos": 398000,
+      "valor_fonte": "3.980,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-02-15",
+      "vigencia_fim": null,
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "TLX-11|Nogueira",
+      "codigo": "TLX-11",
+      "produto": "Estante Tulipa",
+      "configuracao": null,
+      "medidas_cm": "120 × 40 × 200",
+      "variacao": "Nogueira",
+      "acabamento": "Nogueira",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 431000,
+      "preco_reconciliado_centavos": 431000,
+      "valor_fonte": "4.310,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-02-15",
+      "vigencia_fim": null,
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "TLX-11|Laca branca",
+      "codigo": "TLX-11",
+      "produto": "Estante Tulipa",
+      "configuracao": null,
+      "medidas_cm": "120 × 40 × 200",
+      "variacao": "Laca branca",
+      "acabamento": "Laca branca",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 354000,
+      "preco_reconciliado_centavos": 329900,
+      "valor_fonte": "3.540,00",
+      "tipo_preco": "promocional",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-02-15",
+      "vigencia_fim": "2030-03-31",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": [
+        "PROMOCAO_COM_VIGENCIA"
+      ],
+      "preco_regular_centavos": 354000
+    },
+    {
+      "id": "TLX-20|Carvalho",
+      "codigo": "TLX-20",
+      "produto": "Rack Tulipa",
+      "configuracao": null,
+      "medidas_cm": "160 × 45 × 55",
+      "variacao": "Carvalho",
+      "acabamento": "Carvalho",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 276000,
+      "preco_reconciliado_centavos": 276000,
+      "valor_fonte": "2.760,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-02-15",
+      "vigencia_fim": null,
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "TLX-20|Nogueira",
+      "codigo": "TLX-20",
+      "produto": "Rack Tulipa",
+      "configuracao": null,
+      "medidas_cm": "160 × 45 × 55",
+      "variacao": "Nogueira",
+      "acabamento": "Nogueira",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 299000,
+      "preco_reconciliado_centavos": 299000,
+      "valor_fonte": "2.990,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-02-15",
+      "vigencia_fim": "2030-04-30",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": [
+        "DESCONTINUACAO_PROGRAMADA"
+      ],
+      "preco_regular_centavos": 299000
+    },
+    {
+      "id": "TLX-20|Laca branca",
+      "codigo": "TLX-20",
+      "produto": "Rack Tulipa",
+      "configuracao": null,
+      "medidas_cm": "160 × 45 × 55",
+      "variacao": "Laca branca",
+      "acabamento": "Laca branca",
+      "grade_tecido": null,
+      "preco_impresso_centavos": null,
+      "preco_reconciliado_centavos": null,
+      "valor_fonte": "—",
+      "tipo_preco": "indisponivel",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-02-15",
+      "vigencia_fim": null,
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "TLX-21|Carvalho",
+      "codigo": "TLX-21",
+      "produto": "Rack Tulipa",
+      "configuracao": null,
+      "medidas_cm": "200 × 45 × 55",
+      "variacao": "Carvalho",
+      "acabamento": "Carvalho",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 331000,
+      "preco_reconciliado_centavos": 331000,
+      "valor_fonte": "3.310,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-02-15",
+      "vigencia_fim": null,
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "TLX-21|Nogueira",
+      "codigo": "TLX-21",
+      "produto": "Rack Tulipa",
+      "configuracao": null,
+      "medidas_cm": "200 × 45 × 55",
+      "variacao": "Nogueira",
+      "acabamento": "Nogueira",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 360000,
+      "preco_reconciliado_centavos": 360000,
+      "valor_fonte": "3.600,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-02-15",
+      "vigencia_fim": null,
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "TLX-21|Laca branca",
+      "codigo": "TLX-21",
+      "produto": "Rack Tulipa",
+      "configuracao": null,
+      "medidas_cm": "200 × 45 × 55",
+      "variacao": "Laca branca",
+      "acabamento": "Laca branca",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 295000,
+      "preco_reconciliado_centavos": 295000,
+      "valor_fonte": "2.950,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-02-15",
+      "vigencia_fim": null,
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "BRM-05|Carvalho",
+      "codigo": "BRM-05",
+      "produto": "Cômoda Brumário",
+      "configuracao": "5 gavetas",
+      "medidas_cm": "110 × 50 × 105",
+      "variacao": "Carvalho",
+      "acabamento": "Carvalho",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 612000,
+      "preco_reconciliado_centavos": 621000,
+      "valor_fonte": "R$ 6.120",
+      "tipo_preco": "regular",
+      "origem_preco": "corrigido_documentalmente",
+      "vigencia_inicio": "2030-02-15",
+      "vigencia_fim": null,
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2,
+        3
+      ],
+      "alertas_esperados": [
+        "CORRECAO_DOCUMENTAL"
+      ]
+    },
+    {
+      "id": "BRM-05|Nogueira",
+      "codigo": "BRM-05",
+      "produto": "Cômoda Brumário",
+      "configuracao": "5 gavetas",
+      "medidas_cm": "110 × 50 × 105",
+      "variacao": "Nogueira",
+      "acabamento": "Nogueira",
+      "grade_tecido": null,
+      "preco_impresso_centavos": null,
+      "preco_reconciliado_centavos": null,
+      "valor_fonte": "consulte",
+      "tipo_preco": "sob_consulta",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-02-15",
+      "vigencia_fim": null,
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "BRM-05|Laca branca",
+      "codigo": "BRM-05",
+      "produto": "Cômoda Brumário",
+      "configuracao": "5 gavetas",
+      "medidas_cm": "110 × 50 × 105",
+      "variacao": "Laca branca",
+      "acabamento": "Laca branca",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 54890,
+      "preco_reconciliado_centavos": 54890,
+      "valor_fonte": "548,90",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-02-15",
+      "vigencia_fim": null,
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2
+      ],
+      "alertas_esperados": [
+        "PRECO_ATIPICO"
+      ],
+      "revisao_obrigatoria": true,
+      "decisao_esperada": "Manter 54890 centavos; bloquear aprovação até confirmação do fornecedor."
+    }
+  ],
+  "vigencias_especiais": [
+    {
+      "id": "TLX-11|Laca branca",
+      "preco_centavos": 329900,
+      "inicio": "2030-02-15",
+      "fim": "2030-03-31",
+      "tipo": "promocional",
+      "pagina": 3
+    },
+    {
+      "id": "TLX-11|Laca branca",
+      "preco_centavos": 354000,
+      "inicio": "2030-04-01",
+      "fim": null,
+      "tipo": "regular",
+      "pagina": 3
+    },
+    {
+      "id": "TLX-20|Nogueira",
+      "preco_centavos": 299000,
+      "inicio": "2030-02-15",
+      "fim": "2030-04-30",
+      "tipo": "regular",
+      "pagina": 3
+    }
+  ]
+}

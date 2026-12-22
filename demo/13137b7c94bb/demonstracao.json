@@ -1,0 +1,5 @@
+{
+  "titulo": "Documento sintético S1: tabela textual com colunas de preço",
+  "descricao": "Tabela com cabeçalho de colunas; nome do produto omitido em linhas seguintes; continuação na página 2; notas de correção, promoção e descontinuação na página 3; valores com e sem centavos; 'consulte' e traço; anomalia de preço sem correção expressa.",
+  "aviso": "Documento INVENTADO para teste. A resposta armazenada é a da execução real do pipeline sobre este PDF (experimento E1); abrir esta demonstração não chama a API."
+}

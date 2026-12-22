@@ -1,0 +1,5 @@
+{
+  "titulo": "Documento sintético S3: documento digitalizado (somente imagem, com ruído)",
+  "descricao": "Todas as páginas são imagem (rotação leve, ruído, desfoque); tabela simples com traço e 'consulte'; produto que continua na página 2.",
+  "aviso": "Documento INVENTADO para teste. A resposta armazenada é a da execução real do pipeline sobre este PDF (experimento E1); abrir esta demonstração não chama a API."
+}

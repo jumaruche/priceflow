@@ -1,0 +1,521 @@
+{
+  "arquivo_sha256": "13137b7c94bbf592e8e27c9572c0827dee92eefb5af667cc2050f13512c4a6c3",
+  "gerado_em": "2026-12-21T22:20:38.605056+00:00",
+  "provedor": "anthropic",
+  "modelo": "claude-sonnet-5-5",
+  "blocos": [
+    {
+      "pagina_inicial": 1,
+      "pagina_final": 3,
+      "extracao": {
+        "paginas": [
+          {
+            "pagina": 1,
+            "situacao": "com_itens",
+            "observacao": "Tabela com TLX-10, TLX-11, TLX-20 e condições comerciais no cabeçalho."
+          },
+          {
+            "pagina": 2,
+            "situacao": "com_itens",
+            "observacao": "Continuação com TLX-21 e BRM-05."
+          },
+          {
+            "pagina": 3,
+            "situacao": "sem_itens",
+            "observacao": "Notas e correções."
+          }
+        ],
+        "cabecalho": {
+          "fornecedor": "Marcenaria Aurora",
+          "tabela_versao": "Lista de preços nº 12",
+          "versao_substituida": "",
+          "vigencia_texto": "Vigência a partir de 15/02/2030.",
+          "moeda_texto": "Valores em reais (R$), por unidade, IPI incluso nos preços."
+        },
+        "itens": [
+          {
+            "pagina": 1,
+            "codigo": "TLX-10",
+            "produto": "Estante Tulipa",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "180 × 40 × 200",
+            "acabamento": "",
+            "grade_tecido": "Carvalho",
+            "precos": [
+              {
+                "texto": "4.890,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "TLX-10 Estante Tulipa 180 × 40 × 200 4.890,00 5.250,00 4.320,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "TLX-10",
+            "produto": "Estante Tulipa",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "180 × 40 × 200",
+            "acabamento": "",
+            "grade_tecido": "Nogueira",
+            "precos": [
+              {
+                "texto": "5.250,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "TLX-10 Estante Tulipa 180 × 40 × 200 4.890,00 5.250,00 4.320,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "TLX-10",
+            "produto": "Estante Tulipa",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "180 × 40 × 200",
+            "acabamento": "",
+            "grade_tecido": "Laca branca",
+            "precos": [
+              {
+                "texto": "4.320,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "TLX-10 Estante Tulipa 180 × 40 × 200 4.890,00 5.250,00 4.320,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "TLX-11",
+            "produto": "Estante Tulipa",
+            "produto_inferido_do_contexto": true,
+            "configuracao": "",
+            "medidas_cm": "120 × 40 × 200",
+            "acabamento": "",
+            "grade_tecido": "Carvalho",
+            "precos": [
+              {
+                "texto": "3.980,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "TLX-11 120 × 40 × 200 3.980,00 4.310,00 3.540,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "TLX-11",
+            "produto": "Estante Tulipa",
+            "produto_inferido_do_contexto": true,
+            "configuracao": "",
+            "medidas_cm": "120 × 40 × 200",
+            "acabamento": "",
+            "grade_tecido": "Nogueira",
+            "precos": [
+              {
+                "texto": "4.310,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "TLX-11 120 × 40 × 200 3.980,00 4.310,00 3.540,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "TLX-11",
+            "produto": "Estante Tulipa",
+            "produto_inferido_do_contexto": true,
+            "configuracao": "",
+            "medidas_cm": "120 × 40 × 200",
+            "acabamento": "",
+            "grade_tecido": "Laca branca",
+            "precos": [
+              {
+                "texto": "3.540,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "TLX-11 120 × 40 × 200 3.980,00 4.310,00 3.540,00",
+                "papel": "valor"
+              },
+              {
+                "pagina": 3,
+                "trecho": "Promoção: TLX-11 Laca branca por R$ 3.299,00 para pedidos até 31/03/2030; depois volta a R$ 3.540,00.",
+                "papel": "condicao"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "TLX-20",
+            "produto": "Rack Tulipa",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "160 × 45 × 55",
+            "acabamento": "",
+            "grade_tecido": "Carvalho",
+            "precos": [
+              {
+                "texto": "2.760,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "TLX-20 Rack Tulipa 160 × 45 × 55 2.760,00 2.990,00 —",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "TLX-20",
+            "produto": "Rack Tulipa",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "160 × 45 × 55",
+            "acabamento": "",
+            "grade_tecido": "Nogueira",
+            "precos": [
+              {
+                "texto": "2.990,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "TLX-20 Rack Tulipa 160 × 45 × 55 2.760,00 2.990,00 —",
+                "papel": "valor"
+              },
+              {
+                "pagina": 3,
+                "trecho": "TLX-20 Nogueira sai de linha: pedidos aceitos até 30/04/2030.",
+                "papel": "condicao"
+              }
+            ]
+          },
+          {
+            "pagina": 1,
+            "codigo": "TLX-20",
+            "produto": "Rack Tulipa",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "",
+            "medidas_cm": "160 × 45 × 55",
+            "acabamento": "",
+            "grade_tecido": "Laca branca",
+            "precos": [
+              {
+                "texto": "—",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 1,
+                "trecho": "TLX-20 Rack Tulipa 160 × 45 × 55 2.760,00 2.990,00 —",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "TLX-21",
+            "produto": "Rack Tulipa",
+            "produto_inferido_do_contexto": true,
+            "configuracao": "",
+            "medidas_cm": "200 × 45 × 55",
+            "acabamento": "",
+            "grade_tecido": "Carvalho",
+            "precos": [
+              {
+                "texto": "3.310,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "TLX-21 200 × 45 × 55 3.310,00 3.600,00 2.950,00",
+                "papel": "valor"
+              },
+              {
+                "pagina": 2,
+                "trecho": "Rack Tulipa e Cômoda Brumário (continuação)",
+                "papel": "contexto"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "TLX-21",
+            "produto": "Rack Tulipa",
+            "produto_inferido_do_contexto": true,
+            "configuracao": "",
+            "medidas_cm": "200 × 45 × 55",
+            "acabamento": "",
+            "grade_tecido": "Nogueira",
+            "precos": [
+              {
+                "texto": "3.600,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "TLX-21 200 × 45 × 55 3.310,00 3.600,00 2.950,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "TLX-21",
+            "produto": "Rack Tulipa",
+            "produto_inferido_do_contexto": true,
+            "configuracao": "",
+            "medidas_cm": "200 × 45 × 55",
+            "acabamento": "",
+            "grade_tecido": "Laca branca",
+            "precos": [
+              {
+                "texto": "2.950,00",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "TLX-21 200 × 45 × 55 3.310,00 3.600,00 2.950,00",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "BRM-05",
+            "produto": "Cômoda Brumário",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "5 gavetas",
+            "medidas_cm": "110 × 50 × 105",
+            "acabamento": "",
+            "grade_tecido": "Carvalho",
+            "precos": [
+              {
+                "texto": "R$ 6.120",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "BRM-05 Cômoda Brumário 5 gavetas 110 × 50 × 105 R$ 6.120 consulte 548,90",
+                "papel": "valor"
+              },
+              {
+                "pagina": 3,
+                "trecho": "Correção: BRM-05 Carvalho, onde se lê R$ 6.120 leia R$ 6.210,00.",
+                "papel": "correcao"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "BRM-05",
+            "produto": "Cômoda Brumário",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "5 gavetas",
+            "medidas_cm": "110 × 50 × 105",
+            "acabamento": "",
+            "grade_tecido": "Nogueira",
+            "precos": [
+              {
+                "texto": "consulte",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "BRM-05 Cômoda Brumário 5 gavetas 110 × 50 × 105 R$ 6.120 consulte 548,90",
+                "papel": "valor"
+              }
+            ]
+          },
+          {
+            "pagina": 2,
+            "codigo": "BRM-05",
+            "produto": "Cômoda Brumário",
+            "produto_inferido_do_contexto": false,
+            "configuracao": "5 gavetas",
+            "medidas_cm": "110 × 50 × 105",
+            "acabamento": "",
+            "grade_tecido": "Laca branca",
+            "precos": [
+              {
+                "texto": "548,90",
+                "riscado": false,
+                "rotulo": ""
+              }
+            ],
+            "evidencias": [
+              {
+                "pagina": 2,
+                "trecho": "BRM-05 Cômoda Brumário 5 gavetas 110 × 50 × 105 R$ 6.120 consulte 548,90",
+                "papel": "valor"
+              }
+            ]
+          }
+        ],
+        "notas": [
+          {
+            "pagina": 1,
+            "tipo": "vigencia",
+            "texto": "Vigência a partir de 15/02/2030.",
+            "codigos_referidos": [],
+            "atributos_referidos": "",
+            "valor_anterior_texto": "",
+            "valor_novo_texto": "",
+            "datas_texto": [
+              "15/02/2030"
+            ]
+          },
+          {
+            "pagina": 1,
+            "tipo": "condicao_comercial",
+            "texto": "Valores em reais (R$), por unidade, IPI incluso nos preços.",
+            "codigos_referidos": [],
+            "atributos_referidos": "",
+            "valor_anterior_texto": "",
+            "valor_novo_texto": "",
+            "datas_texto": []
+          },
+          {
+            "pagina": 1,
+            "tipo": "condicao_comercial",
+            "texto": "Pagamento: 50% de sinal e 50% na entrega. Desconto de 5% para pagamento à vista.",
+            "codigos_referidos": [],
+            "atributos_referidos": "",
+            "valor_anterior_texto": "",
+            "valor_novo_texto": "",
+            "datas_texto": []
+          },
+          {
+            "pagina": 1,
+            "tipo": "condicao_comercial",
+            "texto": "Prazo de entrega: 30 dias corridos. Frete por conta do cliente.",
+            "codigos_referidos": [],
+            "atributos_referidos": "",
+            "valor_anterior_texto": "",
+            "valor_novo_texto": "",
+            "datas_texto": []
+          },
+          {
+            "pagina": 3,
+            "tipo": "correcao",
+            "texto": "Correção: BRM-05 Carvalho, onde se lê R$ 6.120 leia R$ 6.210,00.",
+            "codigos_referidos": [
+              "BRM-05"
+            ],
+            "atributos_referidos": "Carvalho",
+            "valor_anterior_texto": "R$ 6.120",
+            "valor_novo_texto": "R$ 6.210,00",
+            "datas_texto": []
+          },
+          {
+            "pagina": 3,
+            "tipo": "promocao",
+            "texto": "Promoção: TLX-11 Laca branca por R$ 3.299,00 para pedidos até 31/03/2030; depois volta a R$ 3.540,00.",
+            "codigos_referidos": [
+              "TLX-11"
+            ],
+            "atributos_referidos": "Laca branca",
+            "valor_anterior_texto": "R$ 3.540,00",
+            "valor_novo_texto": "R$ 3.299,00",
+            "datas_texto": [
+              "31/03/2030"
+            ]
+          },
+          {
+            "pagina": 3,
+            "tipo": "descontinuacao",
+            "texto": "TLX-20 Nogueira sai de linha: pedidos aceitos até 30/04/2030.",
+            "codigos_referidos": [
+              "TLX-20"
+            ],
+            "atributos_referidos": "Nogueira",
+            "valor_anterior_texto": "",
+            "valor_novo_texto": "",
+            "datas_texto": [
+              "30/04/2030"
+            ]
+          }
+        ],
+        "contexto_para_proximo_bloco": ""
+      }
+    }
+  ],
+  "chamadas": [
+    {
+      "paginas": [
+        1,
+        3
+      ],
+      "modelo_que_respondeu": "claude-sonnet-5-5",
+      "id_requisicao": "msg_011CiFedn4oQmesRtw22Qjgv",
+      "tokens_entrada_estimados": 9172,
+      "tokens_entrada": 9172,
+      "tokens_saida": 4388,
+      "tentativas_de_validacao": 1,
+      "duracao_s": 21.35,
+      "custo_usd": "0.062224"
+    }
+  ]
+}

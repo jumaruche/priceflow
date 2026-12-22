@@ -1,0 +1,348 @@
+{
+  "metadados": {
+    "schema_version": "1.0",
+    "descricao": "Gabarito sintético POR CONSTRUÇÃO: escrito junto com o documento a partir dos dados inventados, nunca de saída de modelo ou do pipeline.",
+    "arquivo": "sintetico_2_blocos.pdf",
+    "sha256": "da10d695a07fead0357d76956293bfb089327651e8fef034935258368056f791",
+    "fornecedor": "Atelier Pedra & Madeira",
+    "tabela": "7",
+    "vigencia_inicio": "2030-03-10",
+    "moeda": "BRL",
+    "referencia_preco": "2030-03-10",
+    "paginas": 2,
+    "pagina_digitalizada": [],
+    "layout": "cartões em blocos de duas colunas",
+    "descricao_do_layout": "Cartões por produto em duas colunas; código e medidas dentro do cartão; opção e valor com pontilhado; marca de nota (*) colada ao nome da opção; vigência com início e fim; produto que continua na página 2 com cabeçalho; correção sem o valor antigo."
+  },
+  "contagens_esperadas": {
+    "familias": 4,
+    "codigos": 5,
+    "combinacoes": 13,
+    "precos_numericos": 11,
+    "sob_consulta": 1,
+    "indisponiveis": 1,
+    "combinacoes_por_pagina": {
+      "1": 8,
+      "2": 5
+    }
+  },
+  "condicoes_comerciais": {
+    "pagina": 1,
+    "preco_inclui_ipi": true,
+    "frete": "CIF",
+    "producao_dias_uteis": 30,
+    "vigencia": "10/03/2030 a 30/09/2030"
+  },
+  "registros": [
+    {
+      "id": "ORV-30|Freixo",
+      "codigo": "ORV-30",
+      "produto": "Banco Orvalho",
+      "configuracao": null,
+      "medidas_cm": "120 × 35 × 45",
+      "variacao": "Freixo",
+      "acabamento": "Freixo",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 189000,
+      "preco_reconciliado_centavos": 189000,
+      "valor_fonte": "1.890,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-03-10",
+      "vigencia_fim": "2030-09-30",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "ORV-30|Jacarandá",
+      "codigo": "ORV-30",
+      "produto": "Banco Orvalho",
+      "configuracao": null,
+      "medidas_cm": "120 × 35 × 45",
+      "variacao": "Jacarandá",
+      "acabamento": "Jacarandá",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 214000,
+      "preco_reconciliado_centavos": 214000,
+      "valor_fonte": "2.140,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-03-10",
+      "vigencia_fim": "2030-09-30",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "ORV-30|Pátina cinza",
+      "codigo": "ORV-30",
+      "produto": "Banco Orvalho",
+      "configuracao": null,
+      "medidas_cm": "120 × 35 × 45",
+      "variacao": "Pátina cinza",
+      "acabamento": "Pátina cinza",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 176000,
+      "preco_reconciliado_centavos": 176000,
+      "valor_fonte": "1.760,00",
+      "tipo_preco": "promocional",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-03-10",
+      "vigencia_fim": "2030-04-30",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": [
+        "PROMOCAO_COM_VIGENCIA"
+      ],
+      "preco_regular_centavos": 196000
+    },
+    {
+      "id": "CER-90|Freixo",
+      "codigo": "CER-90",
+      "produto": "Console Cerrado",
+      "configuracao": null,
+      "medidas_cm": "90 × 30 × 80",
+      "variacao": "Freixo",
+      "acabamento": "Freixo",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 347000,
+      "preco_reconciliado_centavos": 347000,
+      "valor_fonte": "3.470,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-03-10",
+      "vigencia_fim": "2030-09-30",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "CER-90|Jacarandá",
+      "codigo": "CER-90",
+      "produto": "Console Cerrado",
+      "configuracao": null,
+      "medidas_cm": "90 × 30 × 80",
+      "variacao": "Jacarandá",
+      "acabamento": "Jacarandá",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 392000,
+      "preco_reconciliado_centavos": 399000,
+      "valor_fonte": "3.920,00",
+      "tipo_preco": "regular",
+      "origem_preco": "corrigido_documentalmente",
+      "vigencia_inicio": "2030-03-10",
+      "vigencia_fim": "2030-09-30",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1,
+        2
+      ],
+      "alertas_esperados": [
+        "CORRECAO_DOCUMENTAL"
+      ]
+    },
+    {
+      "id": "CER-200|Freixo",
+      "codigo": "CER-200",
+      "produto": "Mesa de jantar Cerrado",
+      "configuracao": null,
+      "medidas_cm": "200 × 90 × 75",
+      "variacao": "Freixo",
+      "acabamento": "Freixo",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 785000,
+      "preco_reconciliado_centavos": 785000,
+      "valor_fonte": "7.850,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-03-10",
+      "vigencia_fim": "2030-09-30",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "CER-200|Jacarandá",
+      "codigo": "CER-200",
+      "produto": "Mesa de jantar Cerrado",
+      "configuracao": null,
+      "medidas_cm": "200 × 90 × 75",
+      "variacao": "Jacarandá",
+      "acabamento": "Jacarandá",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 869000,
+      "preco_reconciliado_centavos": 869000,
+      "valor_fonte": "8.690,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-03-10",
+      "vigencia_fim": "2030-09-30",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "CER-200|Pátina cinza",
+      "codigo": "CER-200",
+      "produto": "Mesa de jantar Cerrado",
+      "configuracao": null,
+      "medidas_cm": "200 × 90 × 75",
+      "variacao": "Pátina cinza",
+      "acabamento": "Pátina cinza",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 739000,
+      "preco_reconciliado_centavos": 739000,
+      "valor_fonte": "7.390,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-03-10",
+      "vigencia_fim": "2030-09-30",
+      "pagina_origem": 1,
+      "paginas_evidencia": [
+        1
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "CER-220|Freixo",
+      "codigo": "CER-220",
+      "produto": "Mesa de jantar Cerrado",
+      "configuracao": null,
+      "medidas_cm": "220 × 100 × 75",
+      "variacao": "Freixo",
+      "acabamento": "Freixo",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 912000,
+      "preco_reconciliado_centavos": 912000,
+      "valor_fonte": "9.120,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-03-10",
+      "vigencia_fim": "2030-09-30",
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "CER-220|Jacarandá",
+      "codigo": "CER-220",
+      "produto": "Mesa de jantar Cerrado",
+      "configuracao": null,
+      "medidas_cm": "220 × 100 × 75",
+      "variacao": "Jacarandá",
+      "acabamento": "Jacarandá",
+      "grade_tecido": null,
+      "preco_impresso_centavos": null,
+      "preco_reconciliado_centavos": null,
+      "valor_fonte": "—",
+      "tipo_preco": "indisponivel",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-03-10",
+      "vigencia_fim": "2030-09-30",
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "CER-220|Pátina cinza",
+      "codigo": "CER-220",
+      "produto": "Mesa de jantar Cerrado",
+      "configuracao": null,
+      "medidas_cm": "220 × 100 × 75",
+      "variacao": "Pátina cinza",
+      "acabamento": "Pátina cinza",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 856000,
+      "preco_reconciliado_centavos": 856000,
+      "valor_fonte": "8.560,00",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-03-10",
+      "vigencia_fim": "2030-09-30",
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "PET-01|Latão",
+      "codigo": "PET-01",
+      "produto": "Luminária Pétala",
+      "configuracao": null,
+      "medidas_cm": "ø 40",
+      "variacao": "Latão",
+      "acabamento": "Latão",
+      "grade_tecido": null,
+      "preco_impresso_centavos": 98000,
+      "preco_reconciliado_centavos": 98000,
+      "valor_fonte": "R$ 980",
+      "tipo_preco": "regular",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-03-10",
+      "vigencia_fim": "2030-09-30",
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2
+      ],
+      "alertas_esperados": []
+    },
+    {
+      "id": "PET-01|Cobre",
+      "codigo": "PET-01",
+      "produto": "Luminária Pétala",
+      "configuracao": null,
+      "medidas_cm": "ø 40",
+      "variacao": "Cobre",
+      "acabamento": "Cobre",
+      "grade_tecido": null,
+      "preco_impresso_centavos": null,
+      "preco_reconciliado_centavos": null,
+      "valor_fonte": "a consultar",
+      "tipo_preco": "sob_consulta",
+      "origem_preco": "explicito",
+      "vigencia_inicio": "2030-03-10",
+      "vigencia_fim": "2030-09-30",
+      "pagina_origem": 2,
+      "paginas_evidencia": [
+        2
+      ],
+      "alertas_esperados": []
+    }
+  ],
+  "vigencias_especiais": [
+    {
+      "id": "ORV-30|Pátina cinza",
+      "preco_centavos": 176000,
+      "inicio": "2030-03-10",
+      "fim": "2030-04-30",
+      "tipo": "promocional",
+      "pagina": 2
+    },
+    {
+      "id": "ORV-30|Pátina cinza",
+      "preco_centavos": 196000,
+      "inicio": "2030-05-01",
+      "fim": "2030-09-30",
+      "tipo": "regular",
+      "pagina": 2
+    }
+  ]
+}

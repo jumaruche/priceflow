@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest==9.2.0
+# Só para gerar PDFs sintéticos nos testes.
+reportlab==5.1.3

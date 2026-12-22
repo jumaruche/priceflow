@@ -1,0 +1,5 @@
+{
+  "titulo": "Documento sintético S2: cartões em blocos de duas colunas",
+  "descricao": "Cartões por produto em duas colunas; código e medidas dentro do cartão; opção e valor com pontilhado; marca de nota (*) colada ao nome da opção; vigência com início e fim; produto que continua na página 2 com cabeçalho; correção sem o valor antigo.",
+  "aviso": "Documento INVENTADO para teste. A resposta armazenada é a da execução real do pipeline sobre este PDF (experimento E1); abrir esta demonstração não chama a API."
+}
