@@ -1,0 +1,7 @@
+# Sem conversão de fim de linha em binários e nos dados da demonstração:
+# o modo demonstração identifica cada PDF pelo hash do conteúdo, e a conversão
+# CRLF (padrão do Git for Windows) alteraria esse hash.
+*.pdf binary
+*.png binary
+*.xlsx binary
+demo/** -text
