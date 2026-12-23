@@ -10,6 +10,7 @@ import pytest
 RAIZ = Path(__file__).resolve().parents[2]
 CODIGO_APLICACAO = [*sorted((RAIZ / "src").rglob("*.py")), RAIZ / "app.py"]
 PASTA_GOLDEN = RAIZ / "tests" / "golden"
+MARCA_DA_HOSPEDAGEM_PUBLICA = "CONFIGURACAO-DA-HOSPEDAGEM-PUBLICA"
 
 
 def _importacoes(arvore: ast.AST) -> set[str]:
@@ -70,9 +71,16 @@ def test_interface_sem_login_escuta_so_no_computador_local():
     """M7: a interface não tem autenticação; por padrão não pode ficar exposta à rede."""
     import tomllib
 
-    config = tomllib.loads((RAIZ / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
-    assert config["server"]["address"] == "localhost"
+    texto = (RAIZ / ".streamlit" / "config.toml").read_text(encoding="utf-8")
+    config = tomllib.loads(texto)
     assert config["browser"]["gatherUsageStats"] is False
+    if MARCA_DA_HOSPEDAGEM_PUBLICA in texto:
+        # branch de implantação pública: a hospedagem escolhe o endereço, mas as proteções do Streamlit ficam ligadas
+        assert "address" not in config["server"]
+        assert config["server"].get("enableXsrfProtection", True) is True
+        assert config["server"].get("enableCORS", True) is True
+    else:
+        assert config["server"]["address"] == "localhost"
 
 
 def test_codigo_nao_contem_dados_do_gabarito():

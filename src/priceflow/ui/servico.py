@@ -14,9 +14,12 @@ Três origens de execução, sempre rotuladas na tela:
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import tempfile
+import time
+import weakref
 from collections import Counter
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
@@ -129,6 +132,7 @@ def guardar_pdf(nome: str, conteudo: bytes, config: Configuracao) -> Path:
     A pasta é a mesma que o pipeline usa (hash do conteúdo), então a resposta salva de uma
     execução anterior do mesmo PDF é encontrada. Arquivo inválido não fica guardado.
     """
+    exigir_modo_local("o envio de PDF")
     pasta = config.outputs_dir / hashlib.sha256(conteudo).hexdigest()[:12]
     destino = pasta / _nome_seguro(nome)
     if destino.is_file() and destino.read_bytes() == conteudo:
@@ -231,6 +235,73 @@ def preparar_demonstracao(origem: Path, destino: Path, *, reiniciar: bool = Fals
     return destino
 
 
+# ------------------------------------------------------------------ hospedagem pública
+#
+# A hospedagem pública (`app_publico.py`) roda só em modo demonstração: sem chave de API, sem
+# extração ao vivo, sem envio de PDF arbitrário, e com uma pasta temporária EXCLUSIVA por visitante.
+
+MODO_PUBLICO_ENV = "PRICEFLOW_MODO_PUBLICO"
+_VERDADEIROS = frozenset({"1", "true", "sim", "yes", "on"})
+IDADE_MAXIMA_DE_PASTA_S = 6 * 3600
+
+
+def modo_publico() -> bool:
+    """Verdadeiro no processo da hospedagem pública. É uma trava do SERVIDOR, não da tela."""
+    return os.environ.get(MODO_PUBLICO_ENV, "").strip().lower() in _VERDADEIROS
+
+
+def ativar_modo_publico() -> None:
+    os.environ[MODO_PUBLICO_ENV] = "1"
+
+
+def exigir_modo_local(acao: str) -> None:
+    """Recusa, no servidor, o que gera custo ou aceita arquivo de terceiros na hospedagem pública."""
+    if modo_publico():
+        raise ErroInterface(f"{acao} está desativado nesta demonstração pública (sem chave de API e sem envio de arquivos)")
+
+
+def configuracao_publica(outputs_dir: Path) -> Configuracao:
+    """Configuração da demonstração pública: ignora `.env` e qualquer chave do ambiente."""
+    return Configuracao(_env_file=None, ai_api_key=None, ai_workspace_id=None, outputs_dir=outputs_dir)  # type: ignore[call-arg]
+
+
+def pasta_base_publica() -> Path:
+    return Path(tempfile.gettempdir()) / "priceflow_publico"
+
+
+class PastaDeSessao:
+    """Pasta temporária exclusiva de um visitante (nome aleatório, permissão só do dono).
+
+    Quando o objeto é descartado (fim da sessão) ou o processo termina, a pasta é apagada.
+    """
+
+    def __init__(self, base: Path | None = None) -> None:
+        base = base or pasta_base_publica()
+        base.mkdir(parents=True, exist_ok=True)
+        self.caminho = Path(tempfile.mkdtemp(prefix="sessao_", dir=base))
+        self._limpeza = weakref.finalize(self, shutil.rmtree, str(self.caminho), True)
+
+    def encerrar(self) -> None:
+        self._limpeza()
+
+
+def limpar_pastas_antigas(base: Path | None = None, idade_maxima_s: float = IDADE_MAXIMA_DE_PASTA_S, agora: float | None = None) -> int:
+    """Apaga pastas de sessão abandonadas (reserva caso o fim da sessão não tenha limpado)."""
+    base = base or pasta_base_publica()
+    if not base.is_dir():
+        return 0
+    agora = time.time() if agora is None else agora
+    apagadas = 0
+    for pasta in base.iterdir():
+        try:
+            if pasta.is_dir() and pasta.name.startswith("sessao_") and agora - pasta.stat().st_mtime > idade_maxima_s:
+                shutil.rmtree(pasta, ignore_errors=True)
+                apagadas += 1
+        except OSError:
+            continue
+    return apagadas
+
+
 # -------------------------------------------------------------------------- abrir lote
 
 
@@ -250,6 +321,7 @@ def abrir_execucao(
 
 
 def estimar(pdf: Path, provedor: ProvedorIA, config: Configuracao) -> EstimativaDeCusto:
+    exigir_modo_local("a extração com a API")
     return estimar_custo(pdf, provedor, config)
 
 
@@ -262,6 +334,7 @@ def processar_ao_vivo(
     Se já existe resposta salva (e não se pede `forcar`), o pipeline a reutiliza: a sessão sai
     como `ARMAZENADA`, porque a API não foi chamada.
     """
+    exigir_modo_local("a extração com a API")
     if not custo_confirmado:
         raise ErroInterface("confirme o gasto estimado antes de chamar a API")
     resultado = processar_pdf(pdf, provedor, config, data_referencia, forcar, progresso=progresso)

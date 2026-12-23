@@ -70,11 +70,37 @@ def _lead(texto: str) -> None:
 # --------------------------------------------------------------------------- estado
 
 
+def _publico() -> bool:
+    """Hospedagem pública: só demonstração, sem chave, sem envio de PDF, pasta própria por visitante."""
+    return bool(st.session_state.get("publico"))
+
+
+def _pasta_da_sessao() -> Path:
+    """Pasta temporária exclusiva deste visitante; apagada quando a sessão termina."""
+    if "pasta_de_sessao" not in st.session_state:
+        sv.limpar_pastas_antigas()
+        st.session_state["pasta_de_sessao"] = sv.PastaDeSessao()
+    return st.session_state["pasta_de_sessao"].caminho
+
+
 def _config(raiz: Path) -> Configuracao:
+    if _publico():
+        return sv.configuracao_publica(_pasta_da_sessao() / "_demonstracao")
     base = Configuracao()
     if st.session_state.get("demonstracao"):
         return Configuracao(outputs_dir=base.outputs_dir / "_demonstracao")
     return base
+
+
+def _aviso_publico() -> None:
+    html(faixa(
+        "<b>Demonstração pública.</b> As respostas de IA foram <b>geradas anteriormente</b> e estão armazenadas: "
+        "nenhuma chave de API existe neste ambiente e nenhuma chamada paga é feita. Os três documentos são "
+        "<b>sintéticos (inventados)</b>. Suas decisões e planilhas ficam numa pasta temporária exclusiva desta "
+        "sessão e somem ao fechar a página; outros visitantes não as veem. Não envie dados reais: "
+        "o envio de PDF e a extração ao vivo estão desativados no servidor.",
+        "atencao", ja_seguro=True,
+    ))
 
 
 def _sessao() -> sv.Sessao | None:
@@ -147,13 +173,18 @@ def _barra_lateral(raiz: Path) -> None:
         st.radio("Etapa", TELAS, key="tela", label_visibility="collapsed")
         st.divider()
         st.text_input(
-            "Responsável pela conferência", key="responsavel", placeholder="Nome de quem decide",
+            "Responsável pela conferência", key="responsavel",
+            placeholder="Ex.: Pessoa Fictícia de Teste" if _publico() else "Nome de quem decide",
             help="Sem login. O nome informado é gravado em cada decisão. Nomes como 'sistema' ou 'ia' são recusados.",
         )
-        st.toggle(
-            "Modo demonstração", key="demonstracao", on_change=lambda: _definir_sessao(None),
-            help="Abre execuções armazenadas que acompanham o projeto, sem chave de API, numa cópia dos dados.",
-        )
+        if _publico():
+            html(chip("Demonstração pública", "atencao"))
+            st.caption("Respostas de IA geradas antes e armazenadas. Sem chave de API, sem envio de PDF, sem custo.")
+        else:
+            st.toggle(
+                "Modo demonstração", key="demonstracao", on_change=lambda: _definir_sessao(None),
+                help="Abre execuções armazenadas que acompanham o projeto, sem chave de API, numa cópia dos dados.",
+            )
         if st.session_state.get("demonstracao"):
             if st.button("Reiniciar demonstração", help="Recria a cópia e descarta as decisões de teste."):
                 sv.preparar_demonstracao(raiz / "demo", _config(raiz).outputs_dir, reiniciar=True)
@@ -230,6 +261,9 @@ def _progresso_real(status, barra):
 
 
 def _importar_novo(config: Configuracao) -> None:
+    if _publico():
+        st.error("O envio de PDF está desativado na demonstração pública.")
+        return
     st.subheader("Enviar um PDF")
     enviado = st.file_uploader("PDF da tabela de preços", type=["pdf"], key="upload")
     if enviado is None:
@@ -268,6 +302,9 @@ def _importar_novo(config: Configuracao) -> None:
 
 
 def _extracao_com_api(pdf: Path, config: Configuracao) -> None:
+    if _publico():
+        st.error("A extração com a API está desativada na demonstração pública.")
+        return
     st.subheader("Extrair com a API (gera custo)")
     try:
         provedor = criar_provedor(config)
@@ -315,7 +352,10 @@ def tela_importacao(raiz: Path) -> None:
     if demo:
         sv.preparar_demonstracao(raiz / "demo", config.outputs_dir)
         _lead("Modo demonstração: execuções armazenadas de documentos <b>sintéticos (inventados)</b>. Nenhuma chave de API é usada e a API não é chamada.")
-        html(faixa("As decisões feitas aqui ficam numa <b>cópia</b> dos dados (<code>outputs/_demonstracao</code>); os originais da pasta <code>demo/</code> e as decisões reais não são tocados.", "atencao", ja_seguro=True))
+        if _publico():
+            html(faixa("As decisões feitas aqui ficam numa <b>cópia exclusiva desta sessão</b>; os originais da pasta <code>demo/</code> e as sessões de outros visitantes não são tocados.", "atencao", ja_seguro=True))
+        else:
+            html(faixa("As decisões feitas aqui ficam numa <b>cópia</b> dos dados (<code>outputs/_demonstracao</code>); os originais da pasta <code>demo/</code> e as decisões reais não são tocados.", "atencao", ja_seguro=True))
         execs = sv.listar_execucoes(config)
         if not execs:
             st.warning("Nenhuma execução de demonstração encontrada na pasta demo/.")
@@ -809,14 +849,20 @@ def tela_exportacao() -> None:
 # --------------------------------------------------------------------------- entrada
 
 
-def executar(raiz: Path) -> None:
+def executar(raiz: Path, publico: bool = False) -> None:
     st.set_page_config(page_title="PriceFlow", page_icon="▦", layout="wide", initial_sidebar_state="expanded")
     aplicar_tema()
+    if publico:
+        sv.ativar_modo_publico()
+        st.session_state["publico"] = True
+        st.session_state["demonstracao"] = True
     if destino := st.session_state.pop("destino", None):
         st.session_state["tela"] = destino
     st.session_state.setdefault("tela", TELAS[0])
     st.session_state.setdefault("responsavel", "")
     _barra_lateral(raiz)
+    if _publico():
+        _aviso_publico()
     tela = st.session_state["tela"]
     if tela == TELAS[0]:
         tela_importacao(raiz)

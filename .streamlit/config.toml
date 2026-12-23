@@ -7,10 +7,12 @@ textColor = "#23272B"
 font = "sans serif"
 
 [server]
-# Sem login: a interface só escuta neste computador. Para abrir a outras máquinas, mude por sua conta e risco.
-address = "localhost"
+# CONFIGURACAO-DA-HOSPEDAGEM-PUBLICA (só existe na branch `deploy-publico`; NÃO vai para a `main`).
+# A hospedagem pública escolhe endereço e porta; por isso `address` não é fixado aqui. A `main` mantém
+# `address = "localhost"` para a versão local. A proteção contra XSRF e CORS do Streamlit fica LIGADA
+# (padrão), e o envio de arquivos fica desativado no servidor (`app_publico.py`).
 headless = true
-maxUploadSize = 25
+maxUploadSize = 1
 
 [browser]
 gatherUsageStats = false
