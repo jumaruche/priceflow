@@ -337,10 +337,26 @@ def _anteriores(raiz: Path, config: Configuracao) -> None:
                     st.rerun()
 
 
-def _alternar_exemplos() -> None:
-    """O interruptor só existe na etapa Importar; o modo é guardado à parte para valer nas outras etapas."""
-    st.session_state["demonstracao"] = bool(st.session_state.get("usar_exemplos"))
+MODO_ENVIAR = "Enviar meu PDF"
+MODO_EXEMPLO = "Ver um exemplo"
+
+
+def _alternar_modo() -> None:
+    """A escolha só existe na etapa Importar; o modo é guardado à parte para valer nas outras etapas."""
+    escolhido = st.session_state.get("modo_importar")
+    if escolhido is None:  # clicar de novo na opção marcada a desmarca: mantém o modo atual
+        return
+    st.session_state["demonstracao"] = escolhido == MODO_EXEMPLO
     _definir_sessao(None)
+
+
+def _escolha_do_modo(demonstracao: bool) -> None:
+    """Duas opções sempre visíveis (enviar o seu PDF ou ver um exemplo), no lugar de um interruptor discreto."""
+    st.session_state["modo_importar"] = MODO_EXEMPLO if demonstracao else MODO_ENVIAR
+    st.segmented_control(
+        "Como começar", [MODO_ENVIAR, MODO_EXEMPLO], key="modo_importar", label_visibility="collapsed",
+        on_change=_alternar_modo, help="Os exemplos são tabelas inventadas, com a leitura já salva: sem custo.",
+    )
 
 
 def etapa_importar(raiz: Path) -> None:
@@ -350,15 +366,12 @@ def etapa_importar(raiz: Path) -> None:
         texto, desenho = st.columns([3, 2], gap="large", vertical_alignment="center")
         with texto:
             st.title("Importe sua tabela de preços")
+            if not _publico() or sv.leitura_publica_ativa():
+                _escolha_do_modo(demonstracao)
             if demonstracao:
                 _importar_exemplo(raiz, config)
             else:
                 _importar_pdf(raiz, config)
-            if not _publico() or sv.leitura_publica_ativa():
-                st.toggle(
-                    "Usar os exemplos de demonstração", value=demonstracao, key="usar_exemplos",
-                    on_change=_alternar_exemplos, help="Abre tabelas inventadas com a leitura já salva: sem custo.",
-                )
         with desenho:
             html(ilustracao())
     if not demonstracao:

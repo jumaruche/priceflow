@@ -57,7 +57,8 @@ def publico_com_leitura(tmp_path, monkeypatch):
 def _fora_dos_exemplos() -> AppTest:
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert not at.exception
-    at.toggle(key="usar_exemplos").set_value(False).run()
+    at.session_state["demonstracao"] = False  # equivale a escolher "Enviar meu PDF"
+    at.run()
     return at
 
 
@@ -70,9 +71,11 @@ def _com_pdf() -> AppTest:
 
 def test_comeca_nos_exemplos_e_so_com_a_leitura_ligada_aparece_a_opcao_de_enviar_pdf(publico_com_leitura, monkeypatch):
     at = AppTest.from_file(APP, default_timeout=60).run()
-    assert at.session_state["demonstracao"] is True and len(at.toggle) == 1  # exemplos primeiro, com a opção de sair
+    assert at.session_state["demonstracao"] is True and at.session_state["modo_importar"] == telas.MODO_EXEMPLO
+    assert len(at.get("button_group")) == 1  # "Enviar meu PDF" / "Ver um exemplo", sempre visíveis
     monkeypatch.delenv(sv.LEITURA_PUBLICA_ENV)
-    assert len(AppTest.from_file(APP, default_timeout=60).run().toggle) == 0  # sem o opt-in não há como enviar PDF
+    sem_opt_in = AppTest.from_file(APP, default_timeout=60).run()
+    assert "modo_importar" not in sem_opt_in.session_state and len(sem_opt_in.get("button_group")) == 0  # sem o opt-in não há como enviar PDF
 
 
 def test_envio_de_pdf_mostra_aviso_de_privacidade_e_limites_sem_expor_a_chave(publico_com_leitura):

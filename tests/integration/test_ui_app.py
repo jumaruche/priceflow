@@ -41,7 +41,8 @@ def iniciar(demo: bool = True) -> AppTest:
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert not at.exception
     if demo:
-        at.toggle(key="usar_exemplos").set_value(True).run()
+        at.session_state["demonstracao"] = True
+        at.run()
     return at
 
 
