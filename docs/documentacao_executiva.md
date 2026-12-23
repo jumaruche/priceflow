@@ -60,7 +60,7 @@ Licenças de todas as dependências: `docs/dependencias_e_licencas.md`. Um model
 
 ## 5. Resultados obtidos
 
-**PDF do case** (5 páginas; 1 chamada; US$ 0,240648; 95,3 s de API; 0,15 s locais; **tempo humano não medido**):
+**PDF do case** (5 páginas; 1 chamada; US$ 0,240648; 95,3 s de API; 0,15 s locais; **conferência humana: 46 min, informada por uma pessoa, em uma sessão**; demais tempos humanos não medidos):
 
 | Medida | Resultado | Leitura |
 |---|---|---|
@@ -100,7 +100,7 @@ Cada versão foi registrada com hash do código, do prompt e da configuração, 
 
 - **Sem amostra cega**: desempenho em documento novo não medido; um modelo, uma configuração, uma execução por documento.
 - **Gabarito não independente**; conferência humana independente **pendente**.
-- **Tempo humano e economia: não medidos.** O processo atual da empresa não foi observado. A projeção de [estimativa_impacto_operacional.md](estimativa_impacto_operacional.md) usa hipóteses e pode até se inverter se quase todos os registros ficarem `pendente`.
+- **Tempo humano: medição parcial; economia: projeção.** Só a conferência foi medida (46 min, informada, uma pessoa, sem aprovação formal dos registros). O processo atual da empresa não foi observado nem cronometrado, e a preparação e a aprovação e exportação são estimadas. A economia projetada de [estimativa_impacto_operacional.md](estimativa_impacto_operacional.md) (44 min por documento, 44,9%) **não é resultado observado** e pode até se inverter se quase todos os registros ficarem `pendente`.
 - **Integral × blocos: não medido** (E2 não autorizado).
 - Verificação de evidência entende tabelas com cabeçalho; outros layouts caem em conferência visual.
 - Sem login, sem integração com ERP, sem recebimento automático por e-mail, sem histórico entre execuções, sem uso concorrente.

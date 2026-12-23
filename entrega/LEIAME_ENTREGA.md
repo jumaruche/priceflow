@@ -9,7 +9,7 @@ Escrito para: quem recebe a entrega (avaliadores técnicos) e quem autoriza a pu
 1. **A planilha de conferência não é planilha de publicação e não está aprovada.** Ela tem 104 combinações: 72 `consistente`, 32 `pendente`, **0 `aprovado`**. Nenhuma pessoa decidiu sobre nenhum registro do PDF do case. `consistente` não é `aprovado`.
 2. **O gabarito foi anotado com assistência de IA e não teve conferência humana independente.** As taxas são concordância com esse gabarito, não acurácia certificada.
 3. **Nenhum dos quatro documentos avaliados é amostra cega** (a v2 e a v3 foram desenhadas depois de ver os resultados). Generalização para documento novo: **não medida**.
-4. **Tempo humano e economia: não medidos.** O processo real da empresa não foi observado; o discovery é plano e hipótese. A economia de [`docs/estimativa_impacto_operacional.md`](../docs/estimativa_impacto_operacional.md) é uma **projeção com hipóteses**, não um resultado.
+4. **Tempo humano: medição parcial; economia: projeção.** Só a conferência foi medida: 46 min (informado, uma pessoa, uma sessão, sem aprovação formal dos registros). O processo manual (98 min), a preparação e a aprovação e exportação são **estimados**, e o processo real da empresa não foi observado. A economia de [`docs/estimativa_impacto_operacional.md`](../docs/estimativa_impacto_operacional.md) (44 min por documento, 44,9%, 73,3 h por 100 documentos) é uma **projeção com hipóteses**, não um resultado observado.
 5. A demonstração usa **dados inventados**, resposta **armazenada** de uma execução real e decisões **simuladas** por uma pessoa fictícia.
 
 ## 1. Arquivos finais
@@ -92,7 +92,7 @@ Para repetir, a partir do repositório público:
 | 5 | Conferir o enunciado do case (data, hora e formato de entrega, E08) | **Pendente** |
 | 6 | Material de apresentação (E05) e roteiro de 20 minutos (E09) | Material **elaborado separadamente**, fora deste repositório; a aprovação final e o roteiro de 20 minutos ficam com você |
 | 7 | Conferência humana independente do gabarito do case e dos sintéticos | **Pendente** |
-| 8 | Medir o tempo humano (`docs/roteiro_medicao_trabalho_humano.md`) e observar o processo atual na empresa (discovery) | **Pendente**; enquanto isso, só há a projeção hipotética de `docs/estimativa_impacto_operacional.md` |
+| 8 | Cronometrar o processo manual e repetir a medição assistida (`docs/roteiro_medicao_trabalho_humano.md`) e observar o processo atual na empresa (discovery) | **Pendente**; há uma medição parcial (conferência, 46 min, informada) e a projeção de `docs/estimativa_impacto_operacional.md` |
 | 9 | Testar a v3 em documento novo, repetir execuções, integral × blocos (E2) e fluxo ao vivo da interface (exigem chamadas pagas) | **Não autorizado** |
 | 10 | Nome da empresa e do processo na documentação | **Decidido**: removidos dos arquivos rastreados |
 

@@ -173,7 +173,7 @@ Todas **[A MEDIR]** na empresa. A coluna "Protótipo" mostra o que já existe co
 | Métrica | Definição | Fonte na empresa | Protótipo |
 |---|---|---|---|
 | Documentos, páginas, códigos, combinações por mês | contagem por fornecedor; sazonalidade | e-mails, pastas, cadastro | n/a |
-| Tempo humano por documento e por 100 variantes | minutos ativos, separando espera e retrabalho | observação cronometrada | **n/m** |
+| Tempo humano por documento e por 100 variantes | minutos ativos, separando espera e retrabalho | observação cronometrada | parcial: conferência de 46 min informada por uma pessoa (uma sessão); demais **n/m** |
 | Tempo de ponta a ponta | do recebimento à publicação | registros de e-mail e sistema | n/m |
 | Erros por campo e por registro | divergência entre cadastro e documento | auditoria por amostra | concordância com gabarito não independente |
 | Retrabalho e atraso de atualização | refações; dias entre vigência e publicação | observação e sistema | n/m |
@@ -189,7 +189,7 @@ Todas **[A MEDIR]** na empresa. A coluna "Protótipo" mostra o que já existe co
 - Benefício bruto = horas poupadas × custo-hora carregado.
 - Benefício líquido = benefício bruto − custos recorrentes adicionais (IA, infraestrutura, manutenção, treinamento).
 - **Não** confundir latência da IA (95 s para o documento do case) com tempo humano economizado.
-- Projeção hipotética, sensibilidade e fórmula completa (com amortização do investimento): [estimativa_impacto_operacional.md](estimativa_impacto_operacional.md). Os tempos humanos dali são **hipóteses**, não medições.
+- Projeção hipotética, sensibilidade e fórmula completa (com amortização do investimento): [estimativa_impacto_operacional.md](estimativa_impacto_operacional.md). Dali, só a conferência assistida (46 min, informada por uma pessoa) é medida; os demais tempos humanos são **hipóteses**.
 
 ## 11. Estratégia de mensuração antes e depois
 

@@ -73,7 +73,7 @@ Resultados no PDF do case = versão v3, mesma resposta bruta, contra o gabarito 
 | P0 XLSX com Produto, Variação, Preço; planilha de conferência mesmo com pendências | `export.py` | planilha de entrega | `test_export` (19) | ✅ |
 | P0 Testes com referência independente, logs, README, execução demonstrável | `tests/`, `evaluation/`, `outputs/priceflow.log`, README, modo demonstração | 468 testes | `test_avaliacao*` | ◐ a referência **não é independente** (anotada com IA, sem conferência humana) |
 | P1 Interface (upload, resumo, fila, PDF ao lado, exportação) | `app.py`, `src/priceflow/ui/` (M6) | `docs/m6_interface.md`, 8 capturas | `test_ui_servico` (37), `test_ui_apresentacao` (7), `integration/test_ui_app` (12) | ✅ |
-| P1 Indicadores reais de acurácia, tempo, custo, rastreabilidade; generalização em sintéticos | `evaluation/`, painel operacional | E1: 3 sintéticos, US$ 0,154100; custo e latência medidos | `test_avaliacao_e1` (20), `test_sinteticos` (6) | ◐ acurácia = concordância com gabarito não independente; tempo humano n/m; generalização sem amostra cega |
+| P1 Indicadores reais de acurácia, tempo, custo, rastreabilidade; generalização em sintéticos | `evaluation/`, painel operacional | E1: 3 sintéticos, US$ 0,154100; custo e latência medidos | `test_avaliacao_e1` (20), `test_sinteticos` (6) | ◐ acurácia = concordância com gabarito não independente; tempo humano parcial (conferência 46 min, informada; demais n/m); generalização sem amostra cega |
 | P2 n8n, ERP, comparação entre versões reais, autenticação, dashboard histórico | não implementado | — | — | ➖ |
 
 ## 4. Arquitetura e stack (especificação 4)
@@ -126,7 +126,7 @@ Concordância com gabarito **assistido por IA, sem conferência humana independe
 | Detecção de exceções críticas | 100% | 5/5 detectadas; 10/10 tratadas corretamente | 6/10 com alerta de atenção/crítico no registro | ◐ |
 | Preço inventado | 0 | preço onde se espera nulo: 0; preço zero: 0 | não há medida independente de "valor sem fonte" além disso | ◐ |
 | Rastreabilidade | 100% | 104/104 com evidência; valor verificado automaticamente em 96 (93/100 dos preços numéricos na v1); 7 preços só por conferência visual | verificação automática ≠ correção | ◐ |
-| Tempo | medir | API 95,33 s (5 páginas); local 0,15 s; **tempo humano n/m** | roteiro em `docs/roteiro_medicao_trabalho_humano.md` | ◐ |
+| Tempo | medir | API 95,33 s (5 páginas); local 0,15 s; conferência humana **46 min (informado, uma pessoa, uma sessão)**; demais tempos humanos **n/m**; economia projetada (44 min, 44,9%), não observada | roteiro em `docs/roteiro_medicao_trabalho_humano.md` | ◐ |
 | Custo | medir | US$ 0,240648 (case); E1 US$ 0,154100; total do projeto US$ 0,416232 (inclui teste de compatibilidade de US$ 0,021484) | por tabela de preços, **não conferido na fatura** | ◐ |
 | Taxa de revisão | medir | 32/104 (30,77%) `pendente` na v3 (v1: 11/104, 10,58%); 72 `consistente`; 0 `aprovado` | aumento causado pela sinalização de atributo sem rótulo (22/104); **tempo extra n/m** | ✅ medida |
 | Generalização | declarar | 3 sintéticos (43 combinações): cobertura estrita 28/43 (65,12%) na v3; S1 0/15 por classificação de coluna sem rótulo | resultado **negativo** em S1; não é amostra cega | ◐ |

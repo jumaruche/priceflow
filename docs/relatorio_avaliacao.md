@@ -9,7 +9,7 @@ Este é o relatório **público** (sem códigos, produtos nem preços do PDF do 
 - **O gabarito do case foi anotado com assistência de IA e não teve conferência humana independente.** Os gabaritos dos três sintéticos foram escritos por construção, pelo mesmo assistente que preparou o avaliador; ninguém os conferiu. **Os percentuais medem concordância com esses gabaritos, não acurácia certificada.**
 - **Nenhum dos quatro documentos é amostra cega.** As versões v2 e v3 foram desenhadas depois de ver os resultados do case e do E1: a melhora **não prova** generalização. O desempenho em documento novo **não foi medido**.
 - Uma execução por documento, um modelo (`claude-sonnet-5-5`, esforço `medium`): **variância não medida**.
-- **Tempo humano: não medido. Integral × blocos: não medido** (a estratégia "blocos" só foi testada com provedor falso).
+- **Tempo humano: só a conferência foi medida (46 min, informada, uma pessoa); o processo manual e as demais etapas não foram medidos. Integral × blocos: não medido** (a estratégia "blocos" só foi testada com provedor falso).
 - Custos vêm da tabela de preços do projeto, **não da fatura**.
 
 ## 2. Versões avaliadas
@@ -48,7 +48,7 @@ v2 e v3 reprocessam **a mesma resposta bruta, sem nova chamada**. Cada versão t
 | Detecção de exceções críticas | 100% | 5/5 detectadas; 10/10 tratadas | idem |
 | Preço inventado | 0 | preço onde se espera nulo: 0; preço zero: 0 | sem medida independente além desta |
 | Rastreabilidade | 100% | 104/104 com evidência indicada; 102 de 110 evidências verificadas no texto; 8 para conferência visual | verificação automática não prova que o registro esteja correto |
-| Tempo | medir | API 95,33 s; local 0,15 s; humano **não medido** | parcial |
+| Tempo | medir | API 95,33 s; local 0,15 s; conferência humana 46 min (informado, uma pessoa); demais tempos humanos **não medidos** | parcial |
 | Custo | medir | US$ 0,240648 (case); E1 US$ 0,154100; total do projeto US$ 0,416232 | por tabela de preços |
 | Taxa de revisão | medir | 32/104 (30,77%) `pendente`; 72 `consistente`; **0 `aprovado`** (por pessoa) | medida |
 
@@ -63,7 +63,7 @@ v2 e v3 reprocessam **a mesma resposta bruta, sem nova chamada**. Cada versão t
 
 ## 6. O que não foi feito
 
-Documento novo nunca visto; repetição de execuções; outro modelo; integral × blocos (E2); conferência humana independente do gabarito; medição de tempo humano; conferência do custo na fatura; teste com PDF com instruções embutidas.
+Documento novo nunca visto; repetição de execuções; outro modelo; integral × blocos (E2); conferência humana independente do gabarito; medição controlada de tempo humano (manual e assistido); conferência do custo na fatura; teste com PDF com instruções embutidas.
 
 ## Execução da M3 (processamento; **não** é avaliação de acurácia)
 

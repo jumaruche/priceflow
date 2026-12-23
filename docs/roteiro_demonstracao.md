@@ -80,7 +80,7 @@ Escrito para: quem vai apresentar o PriceFlow (ensaio e apresentação ao vivo) 
 
 - Não chame o resultado de "acurácia certificada": o gabarito foi anotado com assistência de IA e não teve conferência humana independente.
 - Não diga que o sistema "generaliza": os quatro documentos não são amostras cegas.
-- Não cite economia de tempo como resultado: o tempo humano **não foi medido**. Se perguntarem, mostre só a projeção de `docs/estimativa_impacto_operacional.md`, dita como "projeção com hipóteses".
+- Não cite economia de tempo como resultado observado: só a conferência humana foi medida (46 min, informada, uma pessoa) e o processo manual **não foi cronometrado**. Se perguntarem, mostre a projeção de `docs/estimativa_impacto_operacional.md` (44 min por documento, 44,9%), dita como "projeção com hipóteses".
 - Não apresente a planilha de conferência como arquivo aprovado para publicação comercial.
 
 ## 5. Perguntas prováveis
@@ -89,6 +89,7 @@ Escrito para: quem vai apresentar o PriceFlow (ensaio e apresentação ao vivo) 
 |---|---|
 | "Funciona com PDF novo?" | O fluxo ao vivo existe (estimativa, confirmação e teto de custo), mas **só foi testado com provedor falso na interface**. A extração real foi feita pelo pipeline em 4 documentos. Um PDF novo exige sua autorização e chave. |
 | "Quanto custa?" | US$ 0,24 por tabela de 5 páginas, por tabela de preços, **não conferido na fatura**. |
+| "Quanto tempo economiza?" | Não há resultado observado. A conferência humana levou 46 min (informado, uma pessoa); o manual é estimado em 98 min e nunca foi cronometrado. A **projeção** é de 44 min por documento (44,9%). |
 | "E se a IA errar?" | Há evidência por registro, verificação no texto, alertas e aprovação humana; para páginas digitalizadas, a conferência é visual. Erro silencioso em documento novo: **não medido**. |
 | "Por que tantos registros pendentes?" | Atributo de coluna sem rótulo vira alerta em vez de palpite; o tempo extra de revisão **não foi medido**. |
 | "Integra com ERP?" | Não: é P2. A planilha de publicação é o contrato para uma integração futura. |

@@ -41,20 +41,25 @@ Os três status de registro têm significados distintos:
 
 **Testes:** 468, nenhum chama a API real. Detalhes: [relatorio_avaliacao.md](relatorio_avaliacao.md) e [versao_final.md](versao_final.md).
 
-## 4. Economia operacional potencial (projeção, não medição)
+## 4. Economia operacional potencial (projeção atualizada)
 
-**Tempo humano e economia não foram medidos.** O quadro abaixo é um cenário hipotético sobre um documento com as características do case; só a linha "processamento da IA" vem de medição.
+**Uma medição parcial; o resto é estimado.** A conferência humana durou **46 min** (tempo informado, uma pessoa, uma sessão; **não** significa aprovação formal dos registros). O processo manual (98 min), a preparação e a aprovação e exportação **continuam estimados**, e o processo manual **nunca foi cronometrado**.
 
-| | Manual (hipótese) | Assistido (hipótese) |
-|---|---|---|
-| Leitura, preparação e importação | 10,0 min | 2,0 min |
-| Transcrição / processamento da IA | 52,0 min (104 × 30 s) | 1,6 min (**medido**) |
-| Conferência | 26,0 min (104 × 15 s) | 6,0 min (72 × 5 s) |
-| Revisão dos pendentes | — | 16,0 min (32 × 30 s) |
-| Exceções comerciais / aprovação e exportação | 10,0 min | 4,4 min |
-| **Total por documento** | **98 min** | **30 min** |
+| Etapa (documento com as características do case) | Manual (estimado) | Assistido | Natureza do assistido |
+|---|---|---|---|
+| Leitura, preparação e importação | 10,0 min | 2,0 min | estimado |
+| Transcrição / processamento da IA | 52,0 min (104 × 30 s) | 1,6 min | **medido** |
+| Conferência | 26,0 min (104 × 15 s) | **46,0 min** | **medido (informado)** |
+| Exceções comerciais / aprovação final e exportação | 10,0 min | 4,4 min | estimado |
+| **Total por documento** | **98 min** | **54 min** | projeção atualizada |
 
-Projeção: **68 min a menos por documento (69,4%)**, cerca de 113 horas a cada 100 documentos semelhantes, com custo de IA próximo de US$ 24 nesses 100 (extrapolação de uma execução). Em três cenários de conferência humana a redução projetada vai de **46,9% a 77,3%**, e **ela pode se tornar negativa** se quase todos os registros ficarem pendentes e a revisão por registro for lenta. Premissas, cálculos, sensibilidade e a fórmula de benefício líquido (volume, custo-hora, custo da API, manutenção e infraestrutura): [estimativa_impacto_operacional.md](estimativa_impacto_operacional.md).
+Projeção: **44 min a menos por documento (44,9%)**, cerca de **73,3 horas** a cada 100 documentos semelhantes, com custo de IA de **US$ 24,06** nesses 100 (extrapolação de uma execução). **Isto não é um resultado observado**, porque o processo manual não foi cronometrado.
+
+- **A medição refinou a projeção:** a primeira estimativa supunha 22 min de conferência (assistido em 30 min, 68 min de economia, 69,4%, 113,3 h). A conferência real foi mais que o dobro, e esses números iniciais ficam apenas como **projeção histórica, anterior à medição humana**.
+- **Sensibilidade:** variando a conferência em ±30% em torno de 46 min, a redução projetada vai de **30,6% a 59,2%**. Ela **pode se tornar negativa** se quase todos os registros ficarem `pendente` e a revisão por registro for lenta, e some se o processo manual real levar 54 min ou menos.
+- **Latência não é economia:** os 95,33 s da API são espera da máquina, não tempo humano. O tempo humano ativo assistido projetado é 52,4 min.
+
+Premissas, cálculos, comparação com a estimativa inicial e a fórmula de benefício líquido (volume, custo-hora, custo da API, manutenção e infraestrutura): [estimativa_impacto_operacional.md](estimativa_impacto_operacional.md).
 
 ## 5. Limitações
 
@@ -85,7 +90,7 @@ As **metas** só devem ser fixadas depois de medir o processo atual (baseline) e
 ## 7. Próximos passos até a integração com ERP
 
 1. **Definir o destino:** qual é o sistema, qual é a chave de cadastro, o que é "preço" (imposto, frete, desconto) e quem aprova. Hoje não há resposta a isso.
-2. **Medir e validar:** conferência humana independente do gabarito, baseline do processo atual e medição do tempo manual × assistido ([roteiro_medicao_trabalho_humano.md](roteiro_medicao_trabalho_humano.md)).
+2. **Medir e validar:** conferência humana independente do gabarito, **cronometragem do processo manual** (hoje estimado) e repetição da medição assistida com mais pessoas e documentos ([roteiro_medicao_trabalho_humano.md](roteiro_medicao_trabalho_humano.md)).
 3. **Piloto em modo sombra** com amostra cega de fornecedores reais (com autorização de dados e decisão de privacidade): o fluxo manual continua oficial e o PriceFlow não publica.
 4. **Preparar a integração:** autenticação e identidade real da pessoa que decide, mapeamento de IDs e do formato da planilha de publicação (hoje o contrato com o destino), idempotência, versionamento, reconciliação e retorno (rollback).
 5. **Homologar em ambiente de teste do ERP**, depois operar de forma assistida e expandir por fornecedor, com custo, erro e mudança de layout monitorados.
