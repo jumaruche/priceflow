@@ -72,11 +72,12 @@ A auditoria rodou **antes** do `git init`, com um repositório temporário apena
 | Licença do código | **não adicionar** neste momento | não há arquivo `LICENSE`: sem licença, o código é visível mas **não** concede direito de uso, cópia ou modificação a terceiros |
 | Licenças das dependências | manter a documentação | `docs/dependencias_e_licencas.md` mantido; `certifi` (MPL-2.0) segue como dependência transitiva do SDK da IA, sem modificação |
 | `pip-audit` | reexecutar e documentar | feito: `docs/auditoria_dependencias.md` |
-| Histórico Git | ajustar o commit local antes do primeiro push | feito: commit refeito, histórico com **um** commit |
+| Histórico Git | ajustar o commit local antes do primeiro push | feito: commit refeito antes do primeiro push; depois do primeiro push foi acrescentado, sem reescrever o histórico público, um commit com o `.gitattributes` (23/12/2026); a lista atual está no GitHub |
 
 ## 7. Verificações antes da publicação (22/12/2026)
 
-- **Conteúdo e histórico:** cada arquivo do commit foi relido por varredura automática (chave de API e valores do `.env`, caminho pessoal, e-mail, nome da pessoa autora, códigos e produtos do gabarito, e as referências removidas na seção 6) e a lista de arquivos foi comparada com a esperada. O histórico tem um único commit, sem remoto antes do primeiro push.
+- **Conteúdo e histórico:** cada arquivo do commit foi relido por varredura automática (chave de API e valores do `.env`, caminho pessoal, e-mail, nome da pessoa autora, códigos e produtos do gabarito, e as referências removidas na seção 6) e a lista de arquivos foi comparada com a esperada. No momento do primeiro push o histórico tinha um único commit, sem remoto.
 - **Fora do Git (confirmado com `git check-ignore` e `git ls-files`):** PDF do case, gabarito, especificação, `.env`, planilhas reais, saídas, logs e relatórios com valores do case.
 - **Exposição:** a interface não tem login e escuta só em `localhost`; **nenhuma implantação pública** foi feita e o README não instrui a expor a aplicação à internet.
+- **Depois do primeiro push (23/12/2026):** foi acrescentado, sem reescrever o histórico já público, um commit com o `.gitattributes` (`59521e1`); a árvore remota foi conferida pela API pública (sem arquivos sensíveis, sem `LICENSE`) e a revisão documental de 23/12/2026 repetiu a varredura nos arquivos alterados. A lista atual de commits está no GitHub.
 - **Limite da auditoria:** verificação automática e leitura de amostras; **não é garantia de ausência de risco**. Dependências têm um achado conhecido, documentado.

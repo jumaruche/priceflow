@@ -10,7 +10,7 @@ Versões fixas em `requirements.txt` e `requirements-dev.txt`. Licenças lidas n
 
 | Ferramenta | Versão | Licença | Finalidade | Por que esta e não outra |
 |---|---|---|---|---|
-| **Python** | 3.12+ (validado em 3.13) | PSF | linguagem do pipeline | ecossistema de PDF, dados e IA |
+| **Python** | 3.12 ou 3.13 (suíte atual executada em 3.13.5; em 3.12.14 só a suíte da M3, 139 passed, em 21/12/2026) | PSF | linguagem do pipeline | ecossistema de PDF, dados e IA |
 | **API de IA multimodal com PDF nativo** (modelo `claude-sonnet-5-5`, via SDK `anthropic`) | SDK 2.24.0 (Apache-2.0) | serviço pago | lê texto, tabelas, imagem e riscado e transcreve com evidência | evita um extrator por layout; o provedor é trocável por adaptador (só o adaptador importa o SDK). Um modelo só foi testado |
 | **Pydantic** e **pydantic-settings** | 2.14.4 e 2.16.4 | MIT | contratos imutáveis, validação da resposta do modelo, configuração por `.env` | falha explícita em vez de dado malformado |
 | **pypdf** | 7.4.2 | BSD-3-Clause | validar o arquivo, contar páginas, ler o texto para verificar evidências, dividir em blocos | substituiu o PyMuPDF (AGPL) |
@@ -33,9 +33,10 @@ Versões fixas em `requirements.txt` e `requirements-dev.txt`. Licenças lidas n
 
 | Ferramenta | Uso | Observação |
 |---|---|---|
-| **Git** | repositório local preparado, sem commit e sem publicação | publicar exige autorização |
+| **Git** e **GitHub** | repositório público `jumaruche/priceflow` (https://github.com/jumaruche/priceflow), branch `main`, sem licença e sem implantação; histórico atual em https://github.com/jumaruche/priceflow/commits/main | a publicação foi autorizada em 22/12/2026, depois da auditoria; qualquer outra publicação ou release exige nova autorização |
 | **Assistente de IA (Claude Code)** | apoio à implementação, aos testes, à documentação e à **anotação do gabarito** | por isso o gabarito **não** é referência independente; a conferência humana ainda é pendente |
 | **Playwright** (só para capturas de tela, fora das dependências) | verificação visual manual da interface | não faz parte do produto |
+| **GitHub CLI** (`gh`) | criar o repositório público e conferir o acesso anônimo | fora das dependências do projeto |
 
 ## Consideradas e não adotadas
 

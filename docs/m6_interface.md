@@ -2,13 +2,17 @@
 
 Escrito para: o responsável técnico que aprova a M6 e quem vai avaliar a aplicação.
 
-**Estado:** implementada e testada localmente. Não publicada, sem commit. Nenhuma chamada paga
+**Estado:** implementada e testada; o código está no repositório público `priceflow` (a aplicação não foi implantada). Nenhuma chamada paga
 foi feita na M6 (`outputs/custos.jsonl` continua com as mesmas 5 linhas da M3/E1).
 
 ## 1. Como executar
 
+Requer Python 3.12 ou 3.13 e Git:
+
 ```powershell
-py -3.13 -m venv .venv
+git clone https://github.com/jumaruche/priceflow.git
+cd priceflow
+py -3.13 -m venv .venv          # ou: py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements-dev.txt
 .venv\Scripts\python -m pip install --no-deps -e .
 .venv\Scripts\python -m streamlit run app.py

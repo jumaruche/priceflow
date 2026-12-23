@@ -2,7 +2,7 @@
 
 Escrito para: gestores e avaliadores técnicos que precisam entender o problema, a solução, o que foi medido e o que ainda não foi, sem ler o código.
 
-**Estado em 22/12/2026:** protótipo local funcional, com interface web, 468 testes automatizados e uma demonstração que roda **sem chave de API**. Código publicado em repositório público (sem arquivo de licença); a aplicação não foi implantada. Nenhuma pessoa aprovou registros do PDF do case: a planilha final é de **conferência**, não de publicação.
+**Estado em 23/12/2026:** protótipo local funcional, com interface web, 468 testes automatizados e uma demonstração que roda **sem chave de API**. Código publicado em repositório público (sem arquivo de licença); a aplicação não foi implantada. Nenhuma pessoa aprovou registros do PDF do case: a planilha final é de **conferência**, não de publicação.
 
 > **Duas ressalvas valem para todo número deste documento.** (1) O gabarito do PDF do case foi anotado com assistência de IA e **não teve conferência humana independente**; os percentuais medem concordância com ele, não acurácia certificada. (2) As versões de melhoria (v2 e v3) foram desenhadas **depois** de ver os resultados do case e dos três documentos sintéticos: nenhum dos quatro é amostra cega, e a melhora neles **não prova** que o sistema acertaria um documento novo.
 
@@ -69,7 +69,7 @@ Licenças de todas as dependências: `docs/dependencias_e_licencas.md`. Um model
 | Preços numéricos | 100/100 | concordância com gabarito não independente |
 | Exceções esperadas | 5/5 detectadas; 10/10 tratadas corretamente; nenhuma falha silenciosa | inclui preço atípico, correção, promoção, descontinuação, traços |
 | Evidência | 104/104 com evidência indicada; 102 de 110 verificadas no texto; 8 só por conferência visual | verificação automática não prova que o registro esteja certo |
-| Registros para a pessoa | 32 pendentes de 104 (30,77%); 72 `consistente`; **0 aprovados** | a primeira execução tinha 11 pendentes (10,58%) |
+| Registros para a pessoa | 32 `pendente` de 104 (30,77%); 72 `consistente`; **0 `aprovado`** | `consistente` não é `aprovado`; a primeira execução tinha 11 `pendente` (10,58%) |
 
 **Documentos sintéticos** (3 documentos inventados, US$ 0,154100, 43 combinações): cobertura estrita 28/43 (65,12%). Formato digitalizado: 15/15. Cartões em duas colunas: 13/13 após a v2. Tabela com colunas sem rótulo: **0/15** na identificação estrita.
 
@@ -100,7 +100,7 @@ Cada versão foi registrada com hash do código, do prompt e da configuração, 
 
 - **Sem amostra cega**: desempenho em documento novo não medido; um modelo, uma configuração, uma execução por documento.
 - **Gabarito não independente**; conferência humana independente **pendente**.
-- **Tempo humano e economia: não medidos.** O processo atual da empresa não foi observado.
+- **Tempo humano e economia: não medidos.** O processo atual da empresa não foi observado. A projeção de [estimativa_impacto_operacional.md](estimativa_impacto_operacional.md) usa hipóteses e pode até se inverter se quase todos os registros ficarem `pendente`.
 - **Integral × blocos: não medido** (E2 não autorizado).
 - Verificação de evidência entende tabelas com cabeçalho; outros layouts caem em conferência visual.
 - Sem login, sem integração com ERP, sem recebimento automático por e-mail, sem histórico entre execuções, sem uso concorrente.

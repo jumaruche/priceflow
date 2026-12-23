@@ -50,7 +50,7 @@ v2 e v3 reprocessam **a mesma resposta bruta, sem nova chamada**. Cada versão t
 | Rastreabilidade | 100% | 104/104 com evidência indicada; 102 de 110 evidências verificadas no texto; 8 para conferência visual | verificação automática não prova que o registro esteja correto |
 | Tempo | medir | API 95,33 s; local 0,15 s; humano **não medido** | parcial |
 | Custo | medir | US$ 0,240648 (case); E1 US$ 0,154100; total do projeto US$ 0,416232 | por tabela de preços |
-| Taxa de revisão | medir | 32/104 (30,77%) pendentes; 72 consistentes; **0 aprovados por pessoa** | medida |
+| Taxa de revisão | medir | 32/104 (30,77%) `pendente`; 72 `consistente`; **0 `aprovado`** (por pessoa) | medida |
 
 ## 5. Falhas dos experimentos (E1)
 

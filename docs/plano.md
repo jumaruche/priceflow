@@ -5,7 +5,7 @@ ser confirmadas.
 
 | Dia | Missão | Entrega | Gate |
 |---|---|---|---|
-| 1 | M2 — golden dataset | arquivo presente em `tests/golden/` | contagens e cenários críticos conferidos à mão |
+| 1 | M2 — golden dataset | arquivo presente em `tests/golden/` | contagens e cenários críticos anotados; conferência humana independente **não confirmada** |
 | 1 | M3 — ingestão e extração (**concluída e aprovada**) | adaptador do provedor, estratégia "documento", primeiro XLSX | todas as páginas processadas; guardrail anti-hardcode executado |
 | 2 | M4 — validação e revisão (**concluída e aprovada**) | reconciliação, vigências, alertas, decisões auditadas, exportação de conferência e de publicação | exceção não confirmada continua pendente; crítico não é aprovado sem fonte |
 | 2 | M5 — avaliação (**aprovada; E1 executado**) | avaliação das saídas armazenadas contra o gabarito, indicadores, casos críticos; E1 com 3 sintéticos (US$ 0,1541) e versão v2 de normalização; comparação integral × blocos (E2) **planejada** (`plano_experimentos_m5.md`), não executada | decisão registrada com denominadores e falhas |

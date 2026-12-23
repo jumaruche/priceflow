@@ -12,19 +12,25 @@ Não é preciso `.env`, chave de API, o PDF do case nem acesso à internet depoi
 demonstração usa **três documentos inventados** (pasta `demo/`) e a **resposta real, já armazenada,**
 que o modelo deu a eles. Nada é enviado a serviço externo e nada é cobrado.
 
-Requisitos: Python 3.12 ou superior. Windows (PowerShell):
+Requisitos: **Git** e **Python 3.12 ou 3.13**. A suíte completa (468 testes) foi executada em Python 3.13.5. Em Python 3.12.14 só se executou a suíte da etapa M3 (139 testes passaram, 1 *skipped*, em instalação limpa com `uv`, em 21/12/2026), anterior à interface e às demais dependências atuais: **a suíte atual não foi executada em 3.12**. Versões mais novas não foram testadas.
+
+Windows (PowerShell):
 
 ```powershell
-py -3.13 -m venv .venv
+git clone https://github.com/jumaruche/priceflow.git
+cd priceflow
+py -3.13 -m venv .venv          # ou: py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements-dev.txt
 .venv\Scripts\python -m pip install --no-deps -e .
 .venv\Scripts\python -m streamlit run app.py
 ```
 
-Linux/macOS:
+Linux/macOS (comandos equivalentes; **não testados** nestes sistemas):
 
 ```bash
-python3 -m venv .venv
+git clone https://github.com/jumaruche/priceflow.git
+cd priceflow
+python3 -m venv .venv           # com Python 3.12 ou 3.13
 .venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python -m pip install --no-deps -e .
 .venv/bin/python -m streamlit run app.py
@@ -40,7 +46,7 @@ só no seu computador). Depois:
 
 As decisões feitas na demonstração ficam numa **cópia** (`outputs/_demonstracao/`); os originais de `demo/`
 nunca mudam. O botão **Reiniciar demonstração** descarta a cópia. Para conferir que tudo funciona, rode
-`python -m pytest` (cerca de 470 testes, nenhum chama a API real; dois testes que dependem do gabarito
+`python -m pytest` (468 testes, nenhum chama a API real; dois testes que dependem do gabarito
 local ficam *skipped* num clone limpo, e o resultado registrado está em [docs/versao_final.md](docs/versao_final.md)).
 
 **O que a demonstração não prova:** a leitura da IA vem de uma execução anterior, e não de um
@@ -52,7 +58,7 @@ O PDF do case não acompanha o repositório.
 Escopo funcional **congelado** para a entrega. Código publicado como repositório público; **nenhuma implantação** da aplicação foi feita. Nenhum registro do PDF do case foi
 aprovado por pessoa. A avaliação (`python -m evaluation avaliar`) mede **concordância** com um gabarito
 anotado com assistência de IA, sem conferência humana independente confirmada: não é acurácia certificada,
-e os quatro documentos avaliados já não são amostras cegas. O tempo de trabalho humano **não foi medido**.
+e os quatro documentos avaliados já não são amostras cegas. O tempo de trabalho humano **não foi medido**: a economia de tempo em [docs/estimativa_impacto_operacional.md](docs/estimativa_impacto_operacional.md) é uma **projeção com hipóteses**, não um resultado.
 A interface só orquestra o pipeline; ver [docs/m6_interface.md](docs/m6_interface.md).
 
 | Parte | Estado |
@@ -69,28 +75,18 @@ A interface só orquestra o pipeline; ver [docs/m6_interface.md](docs/m6_interfa
 | Interface web (Streamlit) com modo demonstração | pronta, testada com `AppTest`; extração ao vivo na interface só testada com provedor falso |
 | Documentação executiva, discovery, matriz de rastreabilidade, roteiro | pronta; **sem entrevistas nem medições reais** |
 | Auditoria de dependências (pip-audit) | feita: 1 achado de risco baixo, sem correção publicada ([docs/auditoria_dependencias.md](docs/auditoria_dependencias.md)) |
-| Slides da apresentação | não iniciados; insumos em [docs/apresentacao/INSUMOS.md](docs/apresentacao/INSUMOS.md) |
+| Material de apresentação | elaborado **separadamente**, fora deste repositório; o mapa de fontes e capturas está em [docs/apresentacao/INSUMOS.md](docs/apresentacao/INSUMOS.md) |
 
 ## Configuração (uso completo)
 
-Requer Python 3.12 ou superior. A instalação é a mesma da seção acima; aqui se acrescenta o `.env`, necessário só para extração com a API real.
-
-Windows (PowerShell):
+Requer Python 3.12 ou 3.13. Faça antes a instalação da seção acima (clone, `cd priceflow`, ambiente virtual e dependências). Aqui se acrescenta o `.env`, necessário só para extração com a API real (`.env` nunca é versionado):
 
 ```powershell
-py -3.13 -m venv .venv
-.venv\Scripts\python -m pip install -r requirements-dev.txt
-.venv\Scripts\python -m pip install --no-deps -e .
-Copy-Item .env.example .env
+Copy-Item .env.example .env     # Windows (PowerShell)
 ```
 
-Linux/macOS:
-
 ```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements-dev.txt
-.venv/bin/python -m pip install --no-deps -e .
-cp .env.example .env
+cp .env.example .env            # Linux/macOS
 ```
 
 Os testes não precisam de `.env` nem de chave de API:
@@ -188,7 +184,8 @@ O PDF de exemplo **não é distribuído** neste repositório. Coloque sua cópia
 | [docs/relatorio_avaliacao.md](docs/relatorio_avaliacao.md) | resultados e falhas, **sem** valores do PDF do case |
 | [docs/ferramentas.md](docs/ferramentas.md) · [docs/dependencias_e_licencas.md](docs/dependencias_e_licencas.md) | ferramentas, licenças |
 | [docs/m6_interface.md](docs/m6_interface.md) · [docs/roteiro_demonstracao.md](docs/roteiro_demonstracao.md) | interface; roteiro de demonstração de 5 min |
-| [docs/resumo_executivo.md](docs/resumo_executivo.md) | resumo de uma página: problema, solução, arquitetura, resultados, custos, limitações, próximos passos |
+| [docs/resumo_executivo.md](docs/resumo_executivo.md) | resumo executivo: problema, papéis da IA, das regras e da pessoa, resultados medidos, economia projetada, limitações, critérios de piloto e próximos passos até o ERP |
+| [docs/estimativa_impacto_operacional.md](docs/estimativa_impacto_operacional.md) | **projeção** de economia de tempo e custo (hipóteses separadas do medido), sensibilidade e fórmula de benefício líquido |
 | [docs/auditoria_seguranca_repositorio.md](docs/auditoria_seguranca_repositorio.md) · [docs/auditoria_dependencias.md](docs/auditoria_dependencias.md) | auditoria antes do repositório; vulnerabilidades das dependências (pip-audit) |
 | [docs/versao_final.md](docs/versao_final.md) | versão, resultados dos testes e estado do repositório |
 | [docs/apresentacao/INSUMOS.md](docs/apresentacao/INSUMOS.md) | mapa de documentos e capturas para a apresentação |
@@ -215,7 +212,7 @@ A planilha de conferência do PDF do case (104 combinações) é um dado do case
 src/priceflow/   aplicação
 tests/unit/      testes unitários
 tests/integration/
-tests/golden/    referência conferida à mão (só avaliação; não versionada)
+tests/golden/    gabarito anotado com assistência de IA (só avaliação; não versionado)
 evaluation/      cálculo de métricas, separado da aplicação
 scripts/         teste de compatibilidade com a API real (1 chamada paga)
 inputs/          PDFs de entrada (não versionados)

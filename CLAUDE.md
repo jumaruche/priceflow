@@ -19,8 +19,9 @@ Arquitetura: `docs/arquitetura.md`. Ordem de trabalho: `docs/plano.md`.
    contexto de um modelo de IA durante a extração.
 3. `docs/especificacao.md` também contém valores esperados (seção 6): não a envie a um modelo
    na extração nem derive prompts ou regras específicas desses valores.
-4. O gabarito é conferido manualmente por uma pessoa. Não o gerar com o pipeline nem com o
-   modelo avaliado.
+4. O gabarito deve ser conferido por uma pessoa independente. Não o gerar com o pipeline nem com o
+   modelo avaliado. Estado atual: anotado com assistência de IA; a conferência humana independente
+   não está confirmada.
 5. Nenhuma chave de API no código, em logs, em planilhas ou no Git. Só `.env`.
 6. Não inventar resultado de teste, métrica, custo ou desempenho. O que não foi medido é
    declarado "não medido".

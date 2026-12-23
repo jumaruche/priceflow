@@ -1,7 +1,8 @@
 # Golden dataset (missão M2)
 
-Referência conferida **manualmente** contra o PDF, sem usar saídas do pipeline nem do modelo
-avaliado. Só avaliação e testes leem esta pasta.
+Referência anotada contra o PDF **com assistência de IA**, sem usar saídas do pipeline nem do modelo
+avaliado. A conferência humana independente **não está confirmada**: os resultados medem concordância
+com ela, não acurácia certificada. Só avaliação e testes leem esta pasta.
 
 O teste de guardrail lê todos os `*.json` desta pasta e espera a chave `registros`, com
 `codigo` e `produto` em cada item. Formato proposto para a avaliação:

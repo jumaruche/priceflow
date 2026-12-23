@@ -1,6 +1,6 @@
 # Insumos para a apresentação executiva
 
-Este arquivo **só organiza o material**. Os slides **não foram criados** e só serão feitos depois da sua aprovação. Nenhum valor do PDF do case aparece nos arquivos versionados: o que for do case vem como agregado.
+Este arquivo **só organiza o material** (fontes e capturas). O material de apresentação foi elaborado **separadamente**, fora deste repositório. Nenhum valor do PDF do case aparece nos arquivos versionados: o que for do case vem como agregado.
 
 ## 1. Sugestão de sequência e fontes
 
@@ -14,7 +14,7 @@ Este arquivo **só organiza o material**. Os slides **não foram criados** e só
 | 6 | Escala da conferência | Ambiguidade de tipo pode ser decidida em grupo, com decisão individual por registro | `docs/m6_interface.md` | `06_conferencia_agrupada.png` |
 | 7 | Resultados | 104/104 combinações, 100/100 preços, 5/5 exceções, 32 pendentes, 0 aprovados | `docs/relatorio_avaliacao.md`, `docs/resumo_executivo.md` | números do quadro |
 | 8 | Generalização | 3 documentos inventados: 28/43; tabela sem rótulo 0/15, sinalizada | `docs/relatorio_avaliacao.md` | quadro por documento |
-| 9 | Custos | US$ 0,24 (case) e US$ 0,42 (projeto), por tabela de preços; tempo humano não medido | `docs/resumo_executivo.md`, `outputs/custos.jsonl` (local) | quadro de custos |
+| 9 | Custos e impacto | US$ 0,24 (case) e US$ 0,42 (projeto), por tabela de preços; tempo humano não medido; economia só como **projeção** rotulada | `docs/resumo_executivo.md`, `docs/estimativa_impacto_operacional.md`, `outputs/custos.jsonl` (local) | quadro de custos; quadro manual × assistido marcado como hipótese |
 | 10 | Saída | Planilha de conferência e de publicação (`PARCIAL`/integral) | `docs/m6_interface.md` | `07_tabela_consolidada.png`, `08_exportacao.png` |
 | 11 | Limitações e honestidade | Gabarito com IA, sem amostra cega, sem medição humana | `docs/documentacao_executiva.md` §8 | — |
 | 12 | Próximos passos e implantação | Medir, validar com pessoa, piloto em modo sombra | `docs/discovery.md` §13, `docs/resumo_executivo.md` | fases |
@@ -39,7 +39,7 @@ Todas feitas em **modo demonstração**, com a "Pessoa Fictícia de Teste" e doc
 
 - Códigos, produtos e preços do PDF do case, a planilha `entrega/*.xlsx`, o gabarito e `docs/especificacao.md`: ficam locais.
 - Qualquer frase do tipo "acurácia", "aprovado" ou "referência certificada" para o case.
-- Qualquer afirmação de economia de tempo: **não medida**.
+- Qualquer afirmação de economia de tempo como resultado: **não medida**. Só se pode mostrar a projeção de `docs/estimativa_impacto_operacional.md`, sempre rotulada "projeção com hipóteses".
 
 ## 4. Cuidados de redação
 

@@ -2,14 +2,14 @@
 
 Escrito para: quem recebe a entrega (avaliadores técnicos) e quem autoriza a publicação.
 
-**Estado em 22/12/2026:** pronto para sua revisão. **O código foi publicado** como repositório público `priceflow` em 22/12/2026, depois da auditoria; a aplicação não foi implantada, **os slides não foram iniciados** e **nenhuma chamada paga foi feita na M7**.
+**Estado em 23/12/2026:** **o código foi publicado** como repositório público `priceflow` (https://github.com/jumaruche/priceflow; histórico atual em https://github.com/jumaruche/priceflow/commits/main), depois da auditoria; a aplicação não foi implantada, o material de apresentação foi elaborado **separadamente** (fora deste repositório) e **nenhuma chamada paga foi feita na M7 nem na revisão documental**.
 
 ## Avisos que acompanham a entrega
 
 1. **A planilha de conferência não é planilha de publicação e não está aprovada.** Ela tem 104 combinações: 72 `consistente`, 32 `pendente`, **0 `aprovado`**. Nenhuma pessoa decidiu sobre nenhum registro do PDF do case. `consistente` não é `aprovado`.
 2. **O gabarito foi anotado com assistência de IA e não teve conferência humana independente.** As taxas são concordância com esse gabarito, não acurácia certificada.
 3. **Nenhum dos quatro documentos avaliados é amostra cega** (a v2 e a v3 foram desenhadas depois de ver os resultados). Generalização para documento novo: **não medida**.
-4. **Tempo humano e economia: não medidos.** O processo real da empresa não foi observado; o discovery é plano e hipótese.
+4. **Tempo humano e economia: não medidos.** O processo real da empresa não foi observado; o discovery é plano e hipótese. A economia de [`docs/estimativa_impacto_operacional.md`](../docs/estimativa_impacto_operacional.md) é uma **projeção com hipóteses**, não um resultado.
 5. A demonstração usa **dados inventados**, resposta **armazenada** de uma execução real e decisões **simuladas** por uma pessoa fictícia.
 
 ## 1. Arquivos finais
@@ -23,6 +23,7 @@ Escrito para: quem recebe a entrega (avaliadores técnicos) e quem autoriza a pu
 | Relatório de avaliação (público) | `docs/relatorio_avaliacao.md` | sim | sem valores do PDF do case |
 | Relatório de avaliação (completo, com valores do case) | `docs/relatorio_avaliacao_m5.md` | **não** | análise registro a registro, M5, E1, v2 e v3 |
 | Material de arquitetura | `docs/arquitetura.md`, `docs/documentacao_executiva.md` | sim | decisões, fluxo, papéis da IA, das regras e da pessoa |
+| Resumo executivo e projeção de impacto | `docs/resumo_executivo.md`, `docs/estimativa_impacto_operacional.md` | sim | a projeção separa o medido das hipóteses |
 | Resumo das ferramentas | `docs/ferramentas.md`, `docs/dependencias_e_licencas.md` | sim | finalidade, justificativa e licença |
 | Discovery | `docs/discovery.md` | sim | hipóteses separadas do confirmado |
 | Matriz de rastreabilidade | `docs/matriz_rastreabilidade.md` | sim | requisito, implementação, evidência, teste, status |
@@ -40,8 +41,12 @@ Escrito para: quem recebe a entrega (avaliadores técnicos) e quem autoriza a pu
 
 ## 2. Executar a demonstração (sem chave de API e sem custo)
 
+Requer Git e Python 3.12 ou 3.13 (suíte atual executada em 3.13.5; em 3.12.14 só a suíte da M3, 139 passed, em 21/12/2026):
+
 ```powershell
-py -3.13 -m venv .venv
+git clone https://github.com/jumaruche/priceflow.git
+cd priceflow
+py -3.13 -m venv .venv          # ou: py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements-dev.txt
 .venv\Scripts\python -m pip install --no-deps -e .
 .venv\Scripts\python -m streamlit run app.py
@@ -63,12 +68,14 @@ Resultado da simulação de um clone limpo em 22/12/2026 (arquivos que o Git ras
 | `python -m evaluation sinteticos` | os 3 PDFs regenerados têm **o mesmo hash** dos de `demo/` (reprodutível byte a byte) |
 | Teste dos fluxos da interface (`AppTest`: demonstração, preço suspeito, agrupada, exportação `PARCIAL`) | dentro dos 466 |
 
-**Não verificado em ambiente limpo:** extração ao vivo (exige chave e autorização), Linux/macOS (só Windows), navegadores além do Chromium.
+**Clone do repositório público em 23/12/2026** (commit `59521e1`, Windows, `core.autocrlf=true`): **466 passed, 2 skipped**, PDFs de `demo/` idênticos aos originais. O primeiro commit público (`1e14fc1`) falhava nesse ambiente (19 falhas, 16 erros) porque o Git convertia os PDFs de demonstração para CRLF; o `.gitattributes` corrigiu. Esse clone usou o interpretador do projeto, não um ambiente virtual novo.
 
-Para repetir (depois de autorizar a publicação, a partir de um clone real):
+**Não verificado em ambiente limpo:** extração ao vivo (exige chave e autorização), Linux/macOS (só Windows), Python 3.12 (a suíte atual só foi executada em 3.13.5; em 3.12.14 só a da M3), navegadores além do Chromium.
 
-1. `git clone <repositório>` e entrar na pasta.
-2. Criar o ambiente virtual e instalar (comandos da seção 2). Python 3.12 ou superior.
+Para repetir, a partir do repositório público:
+
+1. `git clone https://github.com/jumaruche/priceflow.git` e `cd priceflow`.
+2. Criar o ambiente virtual e instalar (comandos da seção 2). Python 3.12 ou 3.13.
 3. `python -m pytest -q`: o teste que depende do gabarito aparece como *skipped* (o gabarito não é distribuído); os demais passam sem chave de API.
 4. `python -m streamlit run app.py` e seguir o roteiro com o **Modo demonstração**.
 5. Opcional, com o PDF do case em `inputs/` e a resposta salva em `outputs/<hash>/` (não distribuídos): `python -m priceflow m4 inputs\pdf_do_case.pdf` reconstrói o lote sem API e sem custo.
@@ -83,9 +90,9 @@ Para repetir (depois de autorizar a publicação, a partir de um clone real):
 | 3 | `CLAUDE.md` e `AGENTS.md` no repositório | **Decidido**: manter, após conferência de informações sensíveis |
 | 4 | `certifi` (MPL-2.0) e `pip-audit` | `pip-audit` executado (ver `docs/auditoria_dependencias.md`); `certifi` segue documentado |
 | 5 | Conferir o enunciado do case (data, hora e formato de entrega, E08) | **Pendente** |
-| 6 | Aprovar a criação dos slides (E05) e o roteiro de 20 minutos (E09) | **Pendente** |
+| 6 | Material de apresentação (E05) e roteiro de 20 minutos (E09) | Material **elaborado separadamente**, fora deste repositório; a aprovação final e o roteiro de 20 minutos ficam com você |
 | 7 | Conferência humana independente do gabarito do case e dos sintéticos | **Pendente** |
-| 8 | Medir o tempo humano (`docs/roteiro_medicao_trabalho_humano.md`) e observar o processo atual na empresa (discovery) | **Pendente** |
+| 8 | Medir o tempo humano (`docs/roteiro_medicao_trabalho_humano.md`) e observar o processo atual na empresa (discovery) | **Pendente**; enquanto isso, só há a projeção hipotética de `docs/estimativa_impacto_operacional.md` |
 | 9 | Testar a v3 em documento novo, repetir execuções, integral × blocos (E2) e fluxo ao vivo da interface (exigem chamadas pagas) | **Não autorizado** |
 | 10 | Nome da empresa e do processo na documentação | **Decidido**: removidos dos arquivos rastreados |
 
@@ -98,7 +105,7 @@ Para repetir (depois de autorizar a publicação, a partir de um clone real):
 | Fluxo ao vivo da interface nunca testado contra a API real | média | só provedor falso; exige autorização e chave; estimativa, confirmação e teto existem |
 | Resultado piora ou varia em documento novo | média | **não medido**; recomendado como próximo experimento |
 | Tempo extra de revisão por sinalização de atributo sem rótulo | média | 32/104 pendentes no case; tempo **não medido** |
-| Vazamento de dados do case no repositório | média | auditoria da M7 e testes de guardrail; repetir a auditoria antes do primeiro commit |
+| Vazamento de dados do case no repositório | média | auditoria da M7, testes de guardrail e varredura repetida antes do primeiro push e na revisão de 23/12/2026 |
 | Dependência de um modelo e de um provedor | baixa | adaptador substituível; só um modelo testado |
-| Ausência de licença e de varredura de vulnerabilidades | baixa | pendências 2 e 4 |
+| Ausência de licença; 1 vulnerabilidade conhecida em dependência | baixa | sem `LICENSE` por decisão (o código é visível, sem direito de uso concedido); pip-audit executado e documentado, sem afirmar ausência de risco |
 | Roteiro de 5 minutos não ensaiado por uma pessoa | baixa | verificado nas camadas de serviço e de testes de interface; **ensaie uma vez** |

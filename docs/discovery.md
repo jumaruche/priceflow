@@ -189,6 +189,7 @@ Todas **[A MEDIR]** na empresa. A coluna "Protótipo" mostra o que já existe co
 - Benefício bruto = horas poupadas × custo-hora carregado.
 - Benefício líquido = benefício bruto − custos recorrentes adicionais (IA, infraestrutura, manutenção, treinamento).
 - **Não** confundir latência da IA (95 s para o documento do case) com tempo humano economizado.
+- Projeção hipotética, sensibilidade e fórmula completa (com amortização do investimento): [estimativa_impacto_operacional.md](estimativa_impacto_operacional.md). Os tempos humanos dali são **hipóteses**, não medições.
 
 ## 11. Estratégia de mensuração antes e depois
 

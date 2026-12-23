@@ -80,7 +80,7 @@ Escrito para: quem vai apresentar o PriceFlow (ensaio e apresentação ao vivo) 
 
 - Não chame o resultado de "acurácia certificada": o gabarito foi anotado com assistência de IA e não teve conferência humana independente.
 - Não diga que o sistema "generaliza": os quatro documentos não são amostras cegas.
-- Não cite economia de tempo: o tempo humano **não foi medido**.
+- Não cite economia de tempo como resultado: o tempo humano **não foi medido**. Se perguntarem, mostre só a projeção de `docs/estimativa_impacto_operacional.md`, dita como "projeção com hipóteses".
 - Não apresente a planilha de conferência como arquivo aprovado para publicação comercial.
 
 ## 5. Perguntas prováveis

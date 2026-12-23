@@ -28,11 +28,11 @@ Base: `docs/especificacao.md` (relida na M7: seções 1.1, 3, 4, 5, 6, 7, 8, 9, 
 | E02 | Desenho da solução | `docs/arquitetura.md`, `docs/documentacao_executiva.md` (fluxo TO-BE, pontos de IA, de regra e de aprovação humana) | seções 1, 2, 10, 13–15 da arquitetura | n/a | ✅ |
 | E03 | Protótipo que lê o PDF de exemplo | `python -m priceflow inputs\arquivo.pdf` (API) e `python -m priceflow m4 ...` (reprocessa a resposta salva, sem custo) | 1 chamada real (US$ 0,240648), 5 páginas, 104 registros; reprocessamento idêntico em 22/12/2026 (72 consistentes / 32 pendentes) | `integration/test_m4_ponta_a_ponta::test_so_a_primeira_chamada_usa_a_api_e_o_resto_e_local`; `test_pipeline::test_processar_m4_e_reproduzivel` | ✅ (a reprodução sem custo usa a resposta salva; **refazer a chamada exige sua autorização**) |
 | E04 | Planilha com produto, variação e preço | `export.py` → aba `Precos` (Produto, Variação, Preço primeiro) | `entrega/PriceFlow_Conferencia_CASE_104_combinacoes_NAO_APROVADA.xlsx`: 104 linhas, 100 preços numéricos, 4 vazios, 0 texto | `test_export::test_abas_e_tres_colunas_obrigatorias`, `test_preco_e_numerico_ou_vazio_nunca_texto_ou_zero` | ✅ como **planilha de conferência**; não é de publicação |
-| E05 | Material da apresentação (deck) | não iniciado, **por sua instrução** | `docs/roteiro_demonstracao.md` (roteiro de 5 min) e `docs/documentacao_executiva.md` serão a base | n/a | ⏳ aguarda sua aprovação |
+| E05 | Material da apresentação (deck) | elaborado **separadamente**, fora deste repositório | `docs/apresentacao/INSUMOS.md` (mapa de fontes e capturas); base: `docs/roteiro_demonstracao.md`, `docs/documentacao_executiva.md` e `docs/resumo_executivo.md` | n/a | ◐ material fora do repositório; não verificado aqui |
 | E06 | Link de código ou fluxo | repositório público `priceflow` (estrutura, `.gitignore`, auditorias) | `docs/auditoria_seguranca_repositorio.md` | `test_guardrails` (32+ testes) | ✅ publicado em 22/12/2026; sem licença de código por decisão do responsável |
 | E07 | Resumo das ferramentas | `docs/ferramentas.md` (finalidade, justificativa, licença, alternativa) | `docs/ferramentas.md`, `docs/dependencias_e_licencas.md` | `test_guardrails::test_dependencias_da_interface_ficam_isoladas` | ✅ |
 | E08 | Entrega em até 3 dias do recebimento | data/hora exatas e exigências de formato **não confirmadas** | — | n/a | ⏳ conferir o enunciado do case |
-| E09 | Apresentação de 20 min, se aprovado | roteiro de 5 min de demonstração com alternativa offline (modo demonstração sem chave) | `docs/roteiro_demonstracao.md` | `integration/test_ui_app.py` (fluxo da demonstração) | ◐ roteiro de 5 min pronto; roteiro de 20 min e slides pendentes |
+| E09 | Apresentação de 20 min, se aprovado | roteiro de 5 min de demonstração com alternativa offline (modo demonstração sem chave) | `docs/roteiro_demonstracao.md` | `integration/test_ui_app.py` (fluxo da demonstração) | ◐ roteiro de 5 min pronto; roteiro de 20 min a cargo do responsável; slides elaborados separadamente |
 
 ## 2. Regras de negócio R01–R21 (especificação 6)
 
@@ -128,7 +128,7 @@ Concordância com gabarito **assistido por IA, sem conferência humana independe
 | Rastreabilidade | 100% | 104/104 com evidência; valor verificado automaticamente em 96 (93/100 dos preços numéricos na v1); 7 preços só por conferência visual | verificação automática ≠ correção | ◐ |
 | Tempo | medir | API 95,33 s (5 páginas); local 0,15 s; **tempo humano n/m** | roteiro em `docs/roteiro_medicao_trabalho_humano.md` | ◐ |
 | Custo | medir | US$ 0,240648 (case); E1 US$ 0,154100; total do projeto US$ 0,416232 (inclui teste de compatibilidade de US$ 0,021484) | por tabela de preços, **não conferido na fatura** | ◐ |
-| Taxa de revisão | medir | 32/104 (30,77%) pendentes na v3 (v1: 11/104, 10,58%) | aumento causado pela sinalização de atributo sem rótulo (22/104); **tempo extra n/m** | ✅ medida |
+| Taxa de revisão | medir | 32/104 (30,77%) `pendente` na v3 (v1: 11/104, 10,58%); 72 `consistente`; 0 `aprovado` | aumento causado pela sinalização de atributo sem rótulo (22/104); **tempo extra n/m** | ✅ medida |
 | Generalização | declarar | 3 sintéticos (43 combinações): cobertura estrita 28/43 (65,12%) na v3; S1 0/15 por classificação de coluna sem rótulo | resultado **negativo** em S1; não é amostra cega | ◐ |
 | Integral × blocos | declarar | **não medido** | E2 não autorizado | ⏳ |
 
@@ -142,9 +142,9 @@ Concordância com gabarito **assistido por IA, sem conferência humana independe
 | Anomalia, correção, promoção, variação ausente e página digitalizada demonstrados | ✅ no case (planilha) e na demonstração sintética (roteiro) |
 | Aprovação humana funcional; exceção não confirmada continua pendente | ✅ testado e demonstrado com pessoa fictícia; no case, **32 pendentes e 0 aprovados** |
 | Resultado comparado ao gabarito independente, com métricas e limitações | ◐ comparado a gabarito **não independente**; limitações declaradas |
-| Repositório executável com instruções; secrets fora do Git | ✅ validado em ambiente limpo simulado (ver `entrega/LEIAME_ENTREGA.md`); ⏳ publicação aguarda você |
-| Material executivo: discovery, AS-IS/TO-BE, solução, demo, resultados, implantação, ferramentas | ◐ documentos prontos; **deck de slides não iniciado** |
-| Link do código acessível ao avaliador; arquivos finais conferidos | ⏳ depende da publicação autorizada |
+| Repositório executável com instruções; secrets fora do Git | ✅ repositório público; validado em clone anônimo (466 passed, 2 skipped, em Windows; ver `entrega/LEIAME_ENTREGA.md`); Linux/macOS não testados; Python 3.12: só a suíte da M3 (139 passed, 21/12/2026), a atual não |
+| Material executivo: discovery, AS-IS/TO-BE, solução, demo, resultados, implantação, ferramentas | ◐ documentos prontos (inclui `docs/resumo_executivo.md` e a projeção em `docs/estimativa_impacto_operacional.md`); slides elaborados separadamente, fora do repositório |
+| Link do código acessível ao avaliador; arquivos finais conferidos | ✅ https://github.com/jumaruche/priceflow (acesso anônimo verificado em 23/12/2026); arquivos finais conferidos |
 | Prazo e exigências do formulário confirmados | ⏳ depende de você |
 
 ## 9. Lacunas de rastreabilidade encontradas na M7 e tratadas

@@ -106,8 +106,8 @@ documentos de diferentes tamanhos para não medir só o caso fácil.
 perfil, para evitar efeito de memória), usando a saída do pipeline e o fluxo de conferência. Desenho cruzado:
 metade dos operadores faz AS-IS antes e metade depois, alternando documentos, para neutralizar aprendizado.
 Medir: tempo ativo de revisão (cronômetro da sessão e eventos de `decisoes.jsonl` e `auditoria.jsonl`),
-registros aprovados sem edição, editados, rejeitados, erros que escaparam (comparação com o gabarito conferido
-na E3) e satisfação do operador (escala curta).
+registros aprovados sem edição, editados, rejeitados, erros que escaparam (comparação com o gabarito, depois da
+conferência humana independente da E3, ainda pendente) e satisfação do operador (escala curta).
 
 **Fase 3 — operação real.** Instrumentar a aplicação para gravar início e fim de sessão por documento, contagem
 de decisões e tempo entre decisões (intervalos longos são pausa, não trabalho: usar o cronômetro de sessão, não só
