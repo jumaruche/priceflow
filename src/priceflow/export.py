@@ -7,18 +7,21 @@ Duas planilhas, com finalidades diferentes e nunca confundidas:
   status, evidências e alertas. É a planilha de trabalho de quem revisa. Nunca é publicada.
 - **Publicação** (`exportar_publicacao`): só registros `aprovado` e aplicáveis na data de
   publicação, com o preço do período vigente nessa data. Se o lote não foi aprovado por
-  inteiro, o arquivo e a aba Resumo dizem PARCIAL e listam o que ficou de fora. A publicação
+  inteiro, o arquivo e a aba Conferência dizem PARCIAL e listam o que ficou de fora. A publicação
   é recusada antes do início da vigência e para lote incompleto.
 
-Abas: Precos, Vigencias, Excecoes, Condicoes e Resumo. Preço é célula numérica ou vazia, nunca
-texto nem zero. Todo texto é gravado como texto literal, o que impede que o Excel interprete
-conteúdo do PDF como fórmula.
+A conferência tem as abas Precos, Vigencias, Excecoes, Condicoes e Resumo. A publicação tem três
+abas (Tabela de preços, Condições comerciais e Conferência), pensadas para quem usa a tabela. Preço
+é célula numérica ou vazia, nunca texto nem zero. Todo texto é gravado como texto literal, o que
+impede que o Excel interprete conteúdo do PDF como fórmula.
 """
 
 import re
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -30,13 +33,16 @@ from openpyxl.worksheet.worksheet import Worksheet
 
 from priceflow.commercial import PRECEDENCIA_DE_VIGENCIA, aplicavel_em, impedimentos_de_vigencia
 from priceflow.schemas import (
+    AcaoRevisao,
     Lote,
     OrigemPreco,
     PapelEvidencia,
     RegistroPreco,
     Severidade,
+    SituacaoCondicao,
     StatusValidacao,
     StatusPagina,
+    TipoPreco,
     VerificacaoEvidencia,
 )
 
@@ -345,10 +351,332 @@ def _motivo_de_exclusao(r: RegistroPreco, data: date) -> str | None:
     return None
 
 
+# ---- planilha de publicação: três abas para a equipe de compras --------------------------------
+
+ABA_PRECOS = "Tabela de preços"
+ABA_CONDICOES = "Condições comerciais"
+ABA_CONFERENCIA = "Conferência"
+CABECALHO_PRECOS = (
+    "Código do produto", "Produto", "Variação", "Preço (R$)", "Situação", "Vigência inicial", "Vigência final",
+)  # fmt: skip
+VERDE_ESCURO = "24382F"
+_CINZA_CLARO = "F4F6F5"
+_FORMATO_REAIS = '"R$" #,##0.00'
+_FORMATO_DATA = "dd/mm/yyyy"
+_FORMATO_DATA_HORA = "dd/mm/yyyy hh:mm"
+
+_SITUACAO_DO_PRECO = {
+    TipoPreco.REGULAR: "Regular",
+    TipoPreco.PROMOCIONAL: "Promocional",
+    TipoPreco.INDISPONIVEL: "Indisponível",
+    TipoPreco.SOB_CONSULTA: "Sob consulta",
+    TipoPreco.SEM_VALOR_INFORMADO: "Sem valor informado",
+}
+# Destaque discreto só na célula "Situação" (fundo, texto): a alternância de linhas continua visível.
+_DESTAQUE_SITUACAO = {
+    "Promocional": ("FFF1CC", "7A5B00"),
+    "Indisponível": ("F6E0E0", "8A2F2F"),
+    "Sob consulta": ("E2EAF4", "2F4A6B"),
+    "Sem valor informado": ("ECECEC", "555555"),
+}
+_ROTULO_REVISAO = {
+    StatusValidacao.APROVADO: "Aprovado",
+    StatusValidacao.REJEITADO: "Rejeitado",
+    StatusValidacao.PENDENTE: "Pendente",
+    StatusValidacao.CONSISTENTE: "Sem inconsistências, aguarda decisão",
+}
+_ROTULO_ACAO = {
+    AcaoRevisao.APROVAR: "Aprovado",
+    AcaoRevisao.REJEITAR: "Rejeitado",
+    AcaoRevisao.EDITAR: "Corrigido",
+    AcaoRevisao.REABRIR: "Reaberto",
+}
+_ROTULO_ORIGEM_DO_PRECO = {
+    OrigemPreco.EXPLICITO: "Impresso na tabela",
+    OrigemPreco.CORRIGIDO_DOCUMENTALMENTE: "Corrigido por nota do documento",
+    OrigemPreco.DERIVADO: "Calculado por regra do documento",
+    OrigemPreco.EDITADO_POR_PESSOA: "Corrigido por pessoa",
+}
+_ROTULO_SEVERIDADE = {Severidade.CRITICA: "Crítico", Severidade.ATENCAO: "Atenção", Severidade.INFORMATIVO: "Informativo"}
+_ROTULO_TIPO_DE_NOTA = {
+    "correcao": "Correção de preço",
+    "promocao": "Promoção",
+    "descontinuacao": "Descontinuação",
+    "vigencia": "Vigência",
+    "condicao_comercial": "Condição comercial",
+    "legenda": "Legenda",
+    "observacao": "Observação",
+}
+_ROTULO_SITUACAO_DA_CONDICAO = {
+    SituacaoCondicao.APLICADA: "Aplicada ao preço",
+    SituacaoCondicao.NAO_APLICADA: "Não aplicada",
+    SituacaoCondicao.INFORMATIVA: "Informativa",
+    SituacaoCondicao.NAO_AVALIADA: "Não avaliada",
+}
+
+
+def _normalizar_texto(texto: str) -> str:
+    sem_acento = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
+    return re.sub(r"\s+", " ", sem_acento).strip().casefold()
+
+
+def descricao_da_variacao(r: RegistroPreco) -> str:
+    """Tudo o que distingue a combinação, numa só coluna: configuração, medidas, acabamento e revestimento.
+
+    Só junta o que o registro já tem (nada é inventado) e não repete a mesma informação. Partes da
+    variação que não vêm desses campos (por exemplo, texto corrigido por pessoa) entram no fim.
+    """
+    campos = [r.configuracao, r.medidas_cm, r.acabamento, r.grade_tecido]
+    partes: list[str] = []
+    vistos: list[str] = []
+
+    def juntar(texto: str | None) -> None:
+        texto = (texto or "").strip()
+        chave = _normalizar_texto(texto)
+        if chave and not any(chave == v for v in vistos):
+            partes.append(texto)
+            vistos.append(chave)
+
+    for campo in campos:
+        juntar(campo)
+    for parte in (r.variacao or "").split(" | "):
+        chave = _normalizar_texto(parte)
+        if chave and not any(chave in v for v in vistos):  # já coberta por um campo (mais completo)
+            juntar(parte)
+    return " | ".join(partes)
+
+
+def _reais(valor: Decimal | None) -> str:
+    if valor is None:
+        return "sem valor"
+    inteiro, centavos = f"{valor:.2f}".split(".")
+    return "R$ " + f"{int(inteiro):,}".replace(",", ".") + "," + centavos
+
+
+def _data(valor: date | None) -> str:
+    return f"{valor:%d/%m/%Y}" if valor else ""
+
+
+def _momento(valor: datetime) -> str:
+    return f"{valor:%d/%m/%Y %H:%M} UTC"
+
+
+def _periodos(r: RegistroPreco) -> str:
+    textos = []
+    for p in r.periodos:
+        intervalo = (
+            f"de {_data(p.inicio)} até {_data(p.fim)}" if p.inicio and p.fim
+            else f"a partir de {_data(p.inicio)}" if p.inicio
+            else f"até {_data(p.fim)}" if p.fim
+            else "sem datas informadas"
+        )
+        textos.append(f"{_SITUACAO_DO_PRECO[p.tipo_preco]} {_reais(p.preco)} ({intervalo})")
+    return " ; ".join(textos)
+
+
+def _estilo_de_cabecalho(planilha: Worksheet, linha: int, colunas: int) -> None:
+    for coluna in range(1, colunas + 1):
+        celula = planilha.cell(row=linha, column=coluna)
+        celula.font = Font(bold=True, color="FFFFFF")
+        celula.fill = PatternFill("solid", fgColor=VERDE_ESCURO)
+        celula.alignment = Alignment(vertical="center", wrap_text=True)
+    planilha.row_dimensions[linha].height = 22
+
+
+def _tabela(
+    planilha: Worksheet, cabecalho: tuple[str, ...], linhas: list[list[Any]], *, primeira_linha: int = 1,
+    largura_maxima: int = 60, quebrar: frozenset[int] = frozenset(),
+) -> None:  # fmt: skip
+    """Cabeçalho verde, linhas zebradas, filtro em todas as colunas, cabeçalho congelado, larguras pelo conteúdo."""
+    for coluna, titulo in enumerate(cabecalho, start=1):
+        _celula(planilha, primeira_linha, coluna, titulo)
+    _estilo_de_cabecalho(planilha, primeira_linha, len(cabecalho))
+    for n, linha in enumerate(linhas, start=primeira_linha + 1):
+        zebra = PatternFill("solid", fgColor=_CINZA_CLARO) if (n - primeira_linha) % 2 == 0 else None
+        for coluna, valor in enumerate(linha, start=1):
+            celula = _celula(planilha, n, coluna, valor)
+            celula.alignment = Alignment(vertical="top", wrap_text=coluna in quebrar)
+            if zebra:
+                celula.fill = zebra
+    ultima = primeira_linha + max(len(linhas), 1)
+    planilha.freeze_panes = planilha.cell(row=primeira_linha + 1, column=1)
+    planilha.auto_filter.ref = f"A{primeira_linha}:{get_column_letter(len(cabecalho))}{ultima}"
+    for coluna, titulo in enumerate(cabecalho, start=1):
+        maior = max(
+            [len(titulo)] + [
+                max((len(parte) for parte in str(l[coluna - 1]).split("\n")), default=0)
+                for l in linhas if l[coluna - 1] is not None and not isinstance(l[coluna - 1], (date, datetime, Decimal))
+            ] + [10 for l in linhas if isinstance(l[coluna - 1], (date, datetime, Decimal))]
+        )
+        planilha.column_dimensions[get_column_letter(coluna)].width = min(max(maior + 3, 12), largura_maxima)
+
+
+def _aba_tabela_de_precos(livro: Workbook, incluidos: list[RegistroPreco], data: date, integral: bool) -> None:
+    aba = livro.active
+    aba.title = ABA_PRECOS
+    linhas: list[list[Any]] = []
+    for r in incluidos:
+        periodo = aplicavel_em(r, data)
+        assert periodo is not None
+        linhas.append([
+            r.codigo, r.produto, descricao_da_variacao(r) or None, periodo.preco,
+            _SITUACAO_DO_PRECO[periodo.tipo_preco], periodo.inicio, periodo.fim,
+        ])  # fmt: skip
+    _tabela(aba, CABECALHO_PRECOS, linhas, largura_maxima=64)
+    for n in range(2, len(linhas) + 2):
+        preco = aba.cell(row=n, column=4)
+        preco.number_format = _FORMATO_REAIS
+        preco.alignment = Alignment(horizontal="right", vertical="top")
+        for coluna in (6, 7):
+            aba.cell(row=n, column=coluna).number_format = _FORMATO_DATA
+            aba.cell(row=n, column=coluna).alignment = Alignment(horizontal="center", vertical="top")
+        situacao = aba.cell(row=n, column=5)
+        if cores := _DESTAQUE_SITUACAO.get(str(situacao.value)):
+            situacao.fill = PatternFill("solid", fgColor=cores[0])
+            situacao.font = Font(bold=True, color=cores[1])
+    aba.sheet_properties.tabColor = VERDE_ESCURO if integral else "C9A227"  # âmbar: publicação parcial
+
+
+def _itens_afetados(lote: Lote, ids: tuple[str, ...]) -> str:
+    nomes = []
+    for i in ids:
+        try:
+            r = lote.registro(i)
+        except KeyError:
+            continue
+        nomes.append(r.codigo or r.produto)
+    return ", ".join(dict.fromkeys(nomes))
+
+
+_ROTULO_DO_PARAMETRO = {
+    "atributos_referidos": "Atributos", "valor_anterior_texto": "Valor anterior", "valor_novo_texto": "Valor novo",
+    "datas_texto": "Datas", "datas": "Datas",
+}  # fmt: skip
+
+
+def _detalhes_da_condicao(c: Any) -> str | None:
+    """Parâmetros da nota em português. Os códigos citados ficam na coluna própria, sem repetir."""
+    partes = [
+        f"{_ROTULO_DO_PARAMETRO.get(k, k.replace('_', ' ').capitalize())}: {v}"
+        for k, v in c.parametros.items() if k != "codigos_referidos"
+    ]
+    return "\n".join(partes) or None
+
+
+def _aba_condicoes_comerciais(livro: Workbook, lote: Lote) -> None:
+    aba = livro.create_sheet(ABA_CONDICOES)
+    linhas: list[list[Any]] = [
+        [
+            _ROTULO_TIPO_DE_NOTA.get(c.tipo, c.tipo.replace("_", " ").capitalize()),
+            c.texto_original,
+            _detalhes_da_condicao(c),
+            ", ".join(c.codigos_referidos) or _itens_afetados(lote, c.registros_afetados) or None,
+            _ROTULO_SITUACAO_DA_CONDICAO[c.situacao],
+            (c.motivo_situacao[:1].upper() + c.motivo_situacao[1:]) if c.motivo_situacao else None,
+            ", ".join(map(str, c.paginas)),
+        ]
+        for c in lote.condicoes
+    ]  # fmt: skip
+    if not linhas:
+        linhas = [["—", "Nenhuma condição comercial ou observação foi identificada no documento.", None, None, None, None, None]]
+    _tabela(
+        aba, ("Tipo", "Condição (texto do documento)", "Detalhes", "Produtos citados", "Situação", "Observação do PriceFlow", "Página"),
+        linhas, largura_maxima=70, quebrar=frozenset({2, 3, 4, 6}),
+    )  # fmt: skip
+
+
+def _historico(r: RegistroPreco) -> str | None:
+    return "\n".join(
+        f"{_ROTULO_ACAO[e.acao]} por {e.responsavel} em {_momento(e.data)}: {e.motivo}" + (f" (fonte: {e.fonte})" if e.fonte else "")
+        for e in r.revisao
+    ) or None
+
+
+def _alertas_legiveis(alertas) -> str | None:
+    return "\n".join(
+        f"{_ROTULO_SEVERIDADE[a.severidade]}: {a.explicacao} ({a.codigo})"
+        for a in sorted(alertas, key=lambda a: _ORDEM[a.severidade])
+    ) or None
+
+
+def _aba_conferencia(
+    livro: Workbook, lote: Lote, incluidos: list[RegistroPreco], excluidos: dict[str, str], data: date, integral: bool,
+) -> None:  # fmt: skip
+    aba = livro.create_sheet(ABA_CONFERENCIA)
+    publicados = {r.id_registro for r in incluidos}
+    rejeitados = sum(r.status_validacao is StatusValidacao.REJEITADO for r in lote.registros)
+    sem_decisao = sum(m.startswith("não aprovado") for m in excluidos.values()) - rejeitados
+    fora_da_vigencia = len(excluidos) - sum(m.startswith("não aprovado") for m in excluidos.values())
+    doc = lote.documento
+    identificacao = " · ".join(
+        parte for parte in (
+            f"Documento: {doc.nome_arquivo}", f"Fornecedor: {doc.fornecedor}" if doc.fornecedor else "",
+            f"Tabela: {doc.tabela_versao}" if doc.tabela_versao else "", f"{doc.total_paginas} página(s)",
+            f"SHA-256: {doc.arquivo_id}",
+        ) if parte
+    )  # fmt: skip
+    descricoes = Counter((r.codigo, r.produto, descricao_da_variacao(r)) for r in incluidos)
+    repetidas = sum(n for n in descricoes.values() if n > 1)
+    topo = [
+        f"PUBLICAÇÃO {'INTEGRAL' if integral else 'PARCIAL'}: " + (
+            "o lote foi aprovado por pessoa; a aba Tabela de preços traz os itens aprovados e vigentes na data."
+            if integral else
+            "o lote NÃO foi aprovado por inteiro. A aba Tabela de preços traz só os itens aprovados e não representa a tabela completa do fornecedor."
+        ),
+        "Aprovação do lote: " + (
+            f"{lote.aprovacao.responsavel} em {_momento(lote.aprovacao.data)}" if lote.aprovacao else "NÃO APROVADO"
+        ),
+        identificacao,
+        f"Preços válidos em {_data(data)}. {len(lote.registros)} itens no lote · {len(incluidos)} na planilha · "
+        f"{rejeitados} rejeitados por pessoa · {sem_decisao} sem decisão · {fora_da_vigencia} aprovados fora da vigência nessa data.",
+    ]  # fmt: skip
+    if repetidas:
+        topo.append(f"Atenção: {repetidas} linhas da Tabela de preços têm código, produto e variação idênticos. Confira pelo ID do registro.")
+    for n, texto in enumerate(topo, start=1):
+        _celula(aba, n, 1, texto).font = Font(bold=n <= 2, size=12 if n == 1 else 11, color=VERDE_ESCURO)
+    cabecalho = (
+        "Código do produto", "Produto", "Variação", "Na planilha?", "Motivo de ficar fora", "Revisão", "Última decisão por",
+        "Data da decisão (UTC)", "Motivo e fonte da decisão", "Histórico de decisões", "Preço impresso no PDF",
+        "Preço original lido (antes de correção)", "Origem do preço", "Períodos de preço", "Página", "Trecho do PDF (evidência)",
+        "Verificação da evidência", "Alertas", "ID do registro",
+    )  # fmt: skip
+    linhas: list[list[Any]] = []
+    for r in lote.registros:
+        ultimo = r.revisao[-1] if r.revisao else None
+        linhas.append([
+            r.codigo, r.produto, descricao_da_variacao(r) or None,
+            "Sim" if r.id_registro in publicados else "Não", excluidos.get(r.id_registro),
+            _ROTULO_REVISAO[r.status_validacao], ultimo.responsavel if ultimo else None,
+            ultimo.data.replace(tzinfo=None) if ultimo else None,
+            (ultimo.motivo + (f" (fonte: {ultimo.fonte})" if ultimo.fonte else "")) if ultimo else None,
+            _historico(r) if len(r.revisao) > 1 else None,
+            _impresso(r) or None, r.preco_original, _ROTULO_ORIGEM_DO_PRECO.get(r.origem_preco) if r.origem_preco else None,
+            _periodos(r) or None, _paginas(r),
+            "\n".join(f"p. {e.pagina}: {e.trecho}" for e in r.evidencias) or None,
+            _verificacao(r), _alertas_legiveis(r.motivo_alerta), r.id_registro,
+        ])  # fmt: skip
+    for a in sorted(lote.alertas_documento, key=lambda a: _ORDEM[a.severidade]):
+        linha: list[Any] = [None] * len(cabecalho)
+        linha[1], linha[3], linha[17] = "(aviso sobre o documento)", "—", _alertas_legiveis([a])
+        linhas.append(linha)
+    primeira = len(topo) + 2
+    _tabela(aba, cabecalho, linhas, primeira_linha=primeira, largura_maxima=48, quebrar=frozenset({5, 9, 10, 14, 16, 18}))
+    for n in range(primeira + 1, primeira + len(linhas) + 1):
+        aba.cell(row=n, column=8).number_format = _FORMATO_DATA_HORA
+        aba.cell(row=n, column=12).number_format = _FORMATO_REAIS
+        aba.cell(row=n, column=12).alignment = Alignment(horizontal="right", vertical="top")
+    aba.column_dimensions["A"].width = 20  # o texto do topo atravessa as colunas vazias ao lado
+
+
 def exportar_publicacao(
     lote: Lote, pasta: Path, data_publicacao: date, *, nome_base: str = "priceflow_publicacao"
 ) -> ResultadoPublicacao:
-    """Gera a planilha de publicação com os registros aprovados e aplicáveis na data."""
+    """Gera a planilha de publicação com os registros aprovados e aplicáveis na data.
+
+    Três abas: Tabela de preços (uso operacional), Condições comerciais e Conferência (aprovação,
+    pendências, rejeições, origem no PDF). O arquivo leva o sufixo `_v2` e nunca sobrescreve os
+    arquivos do layout anterior (`priceflow_publicacao_*.xlsx`).
+    """
     inicio = lote.documento.vigencia_inicio
     if inicio is not None and data_publicacao < inicio:
         raise ErroPublicacao(
@@ -376,64 +704,13 @@ def exportar_publicacao(
     )  # fmt: skip
 
     livro = Workbook()
-    precos = livro.active
-    precos.title = "Precos"
-    linhas = []
-    for r in incluidos:
-        periodo = aplicavel_em(r, data_publicacao)
-        assert periodo is not None
-        aprovacao = r.revisao[-1]
-        linhas.append([
-            r.produto, r.variacao, periodo.preco, r.codigo, periodo.tipo_preco.value, r.moeda,
-            r.configuracao, r.medidas_cm, r.acabamento, r.grade_tecido, periodo.inicio,
-            periodo.fim, _paginas(r), f"{aprovacao.responsavel}", aprovacao.data.date(),
-        ])  # fmt: skip
-    _escrever(
-        precos,
-        ["Produto", "Variação", "Preço", "Código", "Tipo de preço", "Moeda", "Configuração",
-         "Medidas (cm)", "Acabamento", "Grade/Revestimento", "Vigência início", "Vigência fim",
-         "Página", "Aprovado por", "Data da aprovação"],
-        linhas,
-    )  # fmt: skip
-    _formatar_preco(precos, 3)
-
-    _aba_vigencias(livro, incluidos)
-
-    excecoes = livro.create_sheet("Excecoes")
-    _escrever(
-        excecoes,
-        ["ID", "Código", "Produto", "Variação", "Motivo da exclusão da publicação"],
-        [
-            [i, (r := lote.registro(i)).codigo, r.produto, r.variacao, motivo]
-            for i, motivo in excluidos
-        ],
-    )  # fmt: skip
-    _aba_condicoes(livro, lote)
+    _aba_tabela_de_precos(livro, incluidos, data_publicacao, integral)
+    _aba_condicoes_comerciais(livro, lote)
+    _aba_conferencia(livro, lote, incluidos, dict(excluidos), data_publicacao, integral)
+    livro.properties.title = f"PriceFlow — publicação {'INTEGRAL' if integral else 'PARCIAL'}"
 
     situacao = "INTEGRAL" if integral else "PARCIAL"
-    linhas_resumo: list[list[Any]] = [
-        [f"PUBLICAÇÃO {situacao}",
-         "Lote aprovado por pessoa; contém os registros aprovados aplicáveis na data."
-         if integral else
-         "PARCIAL: o lote NÃO foi aprovado por inteiro. Esta planilha contém apenas registros "
-         "aprovados; não representa a tabela completa do fornecedor."],  # fmt: skip
-        ["Data de publicação", data_publicacao.isoformat()],
-        ["Documento", lote.documento.nome_arquivo],
-        ["SHA-256", lote.documento.arquivo_id],
-        ["Aprovação do lote", (
-            f"{lote.aprovacao.responsavel} em {lote.aprovacao.data:%Y-%m-%d %H:%M} UTC"
-            if lote.aprovacao else "NÃO APROVADO"
-        )],
-        ["Registros no lote", len(lote.registros)],
-        ["Registros publicados", len(incluidos)],
-        ["Registros fora da publicação", len(excluidos)],
-        ["  não aprovados", len(nao_aprovados) - len([i for i in nao_aprovados if i in rejeitados])],
-        ["  rejeitados por pessoa", len(rejeitados)],
-        ["  aprovados fora de vigência na data", len(excluidos) - len(nao_aprovados)],
-    ]  # fmt: skip
-    _aba_resumo(livro, linhas_resumo, f"PriceFlow — publicação {situacao}")
-
     pasta.mkdir(parents=True, exist_ok=True)
-    arquivo = pasta / f"{nome_base}_{situacao}_{data_publicacao.isoformat()}.xlsx"
+    arquivo = pasta / f"{nome_base}_{situacao}_{data_publicacao.isoformat()}_v2.xlsx"
     livro.save(arquivo)
     return ResultadoPublicacao(arquivo, integral, len(incluidos), tuple(excluidos))

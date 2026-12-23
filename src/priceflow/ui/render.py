@@ -87,7 +87,7 @@ def renderizar_pagina(
                                 desenho.rectangle(
                                     [esq * escala - 2, (altura_pdf - topo) * escala - 2,
                                      dir_ * escala + 2, (altura_pdf - bx) * escala + 2],
-                                    fill=(143, 156, 70, 90), outline=(79, 91, 42, 255), width=2,
+                                    fill=(255, 216, 77, 120), outline=(168, 120, 0, 255), width=2,
                                 )  # fmt: skip
                             marcas += 1
                     imagem = Image.alpha_composite(imagem.convert("RGBA"), camada).convert("RGB")

@@ -28,6 +28,8 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+from openpyxl import load_workbook
+
 from priceflow.commercial import impedimentos_de_vigencia
 from priceflow.config import Configuracao
 from priceflow.export import ResultadoPublicacao, exportar_conferencia, exportar_publicacao
@@ -164,6 +166,7 @@ class ExecucaoArmazenada:
     custo_usd: Decimal | None
     decisoes: int
     descricao: str | None = None
+    titulo: str | None = None
 
 
 def _procurar_pdf(pasta: Path, hash12: str, extras: tuple[Path, ...]) -> Path | None:
@@ -196,9 +199,10 @@ def listar_execucoes(config: Configuracao, procurar_pdf_em: tuple[Path, ...] = (
         documento = lote.get("documento", {})
         custos = [c.get("custo_usd") for c in bruta.get("chamadas", [])]
         custo = sum((Decimal(c) for c in custos), Decimal(0)) if custos and all(custos) else None
-        descricao = None
+        descricao = titulo = None
         if (pasta / "demonstracao.json").is_file():
-            descricao = json.loads((pasta / "demonstracao.json").read_text(encoding="utf-8")).get("descricao")
+            manifesto = json.loads((pasta / "demonstracao.json").read_text(encoding="utf-8"))
+            descricao, titulo = manifesto.get("descricao"), manifesto.get("titulo")
         pdf = _procurar_pdf(pasta, pasta.name, procurar_pdf_em)
         saida.append(ExecucaoArmazenada(
             hash12=pasta.name, pasta=pasta, pdf=pdf,
@@ -208,7 +212,7 @@ def listar_execucoes(config: Configuracao, procurar_pdf_em: tuple[Path, ...] = (
             gerada_em=datetime.fromisoformat(bruta["gerado_em"]) if bruta.get("gerado_em") else None,
             modelo=bruta.get("modelo"), custo_usd=custo,
             decisoes=len(DiarioDeDecisoes(pasta / "m4" / "decisoes.jsonl").ler()),
-            descricao=descricao,
+            descricao=descricao, titulo=titulo,
         ))  # fmt: skip
     return saida
 
@@ -624,7 +628,7 @@ def _registrar(sessao: Sessao, decisao: DecisaoPersistida) -> Sessao:
 def _exigir_pessoa(responsavel: str) -> str:
     nome = (responsavel or "").strip()
     if not nome:
-        raise ErroInterface("identifique quem está decidindo (campo 'Responsável' na barra lateral)")
+        raise ErroInterface("identifique quem está decidindo: informe o seu nome na etapa Conferir")
     return nome
 
 
@@ -776,6 +780,127 @@ def decidir_em_grupo(
     return sessao, aprovados
 
 
+# --------------------------------------------------------------- jornada simplificada (M8)
+#
+# Visão operacional da mesma conferência: quantos itens, quantos precisam de atenção, a fila com
+# "conferir depois" e a aprovação explícita, em lote, dos itens consistentes. Nenhuma regra nova:
+# cada aprovação passa por `review.aprovar` e é gravada, uma a uma, em `decisoes.jsonl`.
+
+
+@dataclass(frozen=True)
+class ResumoDaConferencia:
+    """Os três números da conferência, mais o que falta para o lote poder ser aprovado."""
+
+    encontrados: int
+    sem_inconsistencias: int  # consistentes em lote + confirmados por pessoa
+    atencao: int  # precisam de decisão individual (pendentes e consistentes que não entram em lote)
+    confirmados: int
+    rejeitados: int
+    consistentes_a_confirmar: int  # consistentes elegíveis ao lote: a validação passou, falta a pessoa
+    lote_completo: bool
+    lote_aprovado: bool
+
+    @property
+    def aguardando_decisao(self) -> int:
+        return self.atencao + self.consistentes_a_confirmar
+
+
+def resumo_da_conferencia(lote: Lote) -> ResumoDaConferencia:
+    contagem = Counter(r.status_validacao for r in lote.registros)
+    em_lote = len(consistentes_para_aprovar(lote))
+    aprovados = contagem[StatusValidacao.APROVADO]
+    abertos = contagem[StatusValidacao.PENDENTE] + contagem[StatusValidacao.CONSISTENTE]
+    return ResumoDaConferencia(
+        encontrados=len(lote.registros), sem_inconsistencias=em_lote + aprovados,
+        atencao=abertos - em_lote, confirmados=aprovados, rejeitados=contagem[StatusValidacao.REJEITADO],
+        consistentes_a_confirmar=em_lote, lote_completo=lote.completo, lote_aprovado=lote.aprovacao is not None,
+    )  # fmt: skip
+
+
+def fila_com_adiados(lote: Lote, adiados: tuple[str, ...] = ()) -> list[dict[str, Any]]:
+    """Itens que pedem decisão individual, os de pior alerta primeiro e os "conferir depois" no fim.
+
+    Os consistentes elegíveis à aprovação em lote não entram aqui: a pessoa os confirma de uma vez.
+    """
+    em_lote = set(consistentes_para_aprovar(lote))
+    fila = [f for f in fila_de_conferencia(lote) if f["id"] not in em_lote]
+    pedidos = [i for i in dict.fromkeys(adiados) if any(f["id"] == i for f in fila)]
+    return [f for f in fila if f["id"] not in pedidos] + [f for i in pedidos for f in fila if f["id"] == i]
+
+
+def grupo_do_registro(lote: Lote, id_registro: str) -> GrupoDeClassificacao | None:
+    """Grupo seguro (mesma dúvida de tipo da variação) a que o registro pertence, se houver."""
+    return next((g for g in grupos_de_classificacao(lote) if id_registro in g.elegiveis), None)
+
+
+def _motivo_de_exclusao_do_lote_consistente(r: RegistroPreco) -> str | None:
+    if r.status_validacao is not StatusValidacao.CONSISTENTE:
+        return "não está consistente"
+    if any(a.severidade is not Severidade.INFORMATIVO for a in r.motivo_alerta):
+        return "tem alerta que exige decisão individual"
+    if r.exige_fonte_para_aprovar or any(a.codigo in CODIGOS_QUE_EXIGEM_CONFIRMACAO for a in r.motivo_alerta):
+        return "exige fonte para aprovar"
+    if not any(e.papel is PapelEvidencia.VALOR and e.comprovada for e in r.evidencias):
+        return "a evidência do valor não foi verificada: confira individualmente"
+    return None
+
+
+def consistentes_para_aprovar(lote: Lote) -> tuple[str, ...]:
+    """Itens que a validação automática deixou consistentes e que podem ser aprovados em lote."""
+    return tuple(r.id_registro for r in lote.registros if _motivo_de_exclusao_do_lote_consistente(r) is None)
+
+
+def aprovar_consistentes(
+    sessao: Sessao, ids_confirmados: tuple[str, ...], responsavel: str, justificativa: str = "",
+    *, conferiu_todos: bool,
+) -> tuple[Sessao, list[str]]:  # fmt: skip
+    """Aprovação explícita, item a item, dos registros consistentes. Consistência não é aprovação.
+
+    A pessoa confirma o conjunto exato (comparado com o lote atual, não com o que a tela enviou).
+    Cada decisão passa por `review.aprovar`, é identificada e grava a marca do lote no motivo.
+    """
+    nome = _exigir_pessoa(responsavel)
+    if not conferiu_todos:
+        raise ErroInterface("confirme que conferiu os itens listados")
+    atuais = consistentes_para_aprovar(sessao.lote)
+    if not atuais:
+        raise ErroInterface("não há itens consistentes para confirmar")
+    if set(ids_confirmados) != set(atuais):
+        raise ErroInterface("os itens confirmados não são os do lote atual: revise a lista")
+    motivo = f"[aprovação explícita em lote de {len(atuais)} itens consistentes] " + (
+        (justificativa or "").strip() or "Itens sem inconsistências, conferidos pela pessoa responsável."
+    )
+    aprovados: list[str] = []
+    for id_registro in atuais:
+        try:
+            sessao = _registrar(sessao, DecisaoPersistida(
+                tipo="aprovar", id_registro=id_registro, responsavel=nome, data=_agora(), motivo=motivo,
+            ))  # fmt: skip
+        except ErroRevisao as erro:
+            raise ErroInterface(
+                f"{len(aprovados)} de {len(atuais)} aprovados; parou em {id_registro}: {erro}"
+            ) from erro
+        aprovados.append(id_registro)
+    return sessao, aprovados
+
+
+def preco_para_exibir(r: RegistroPreco) -> str:
+    """Preço do item em uma linha: valor, ou o tipo quando não há valor (nunca zero)."""
+    return _texto_preco(r, r.preco)
+
+
+def produtos_da_tabela(lote: Lote) -> list[dict[str, Any]]:
+    """Tabela simples de todos os produtos: só o que a equipe precisa para achar um item."""
+    return [
+        {
+            "id": r.id_registro, "Produto": r.produto, "Variação": r.variacao or "—",
+            "Preço": preco_para_exibir(r), "Página": ", ".join(map(str, r.pagina_origem)),
+            "situacao_valor": r.status_validacao.value,
+        }
+        for r in lote.registros
+    ]  # fmt: skip
+
+
 # ----------------------------------------------------------------------------- exportação
 
 
@@ -822,3 +947,34 @@ def previa_de_publicacao(sessao: Sessao, data_publicacao: date) -> ResultadoPubl
     with tempfile.TemporaryDirectory() as pasta:
         resultado = exportar_publicacao(sessao.lote, Path(pasta), data_publicacao)
         return replace(resultado, arquivo=Path(resultado.arquivo.name))
+
+
+def previa_da_planilha(arquivo: Path, limite: int = 8) -> tuple[list[tuple[str, str, str]], int]:
+    """Primeiras linhas da aba Tabela de preços de uma planilha já gerada: (produto, variação, preço) e o total.
+
+    Só leitura, só para a prévia na tela: o dinheiro é lido como texto exato da célula (nunca float).
+    Ausência continua ausência ("—"), nunca zero.
+    """
+    livro = load_workbook(arquivo, read_only=True, data_only=True)
+    try:
+        aba = livro["Tabela de preços"] if "Tabela de preços" in livro.sheetnames else livro["Precos"]  # layout anterior
+        cabecalho = [str(c or "") for c in next(aba.iter_rows(min_row=1, max_row=1, values_only=True))]
+        colunas = [cabecalho.index(n) for n in ("Produto", "Variação", next(c for c in cabecalho if c.startswith("Preço")))]
+        linhas = [
+            tuple(l[i] for i in colunas)
+            for l in aba.iter_rows(min_row=2, values_only=True)
+            if any(c is not None for c in l)
+        ]
+    finally:
+        livro.close()
+
+    def preco(valor: Any) -> str:
+        if valor is None:
+            return "—"
+        try:
+            return formatar_dinheiro(Decimal(str(valor)), "BRL")
+        except ArithmeticError:
+            return str(valor)
+
+    previa = [(str(p or "—"), str(v or "—"), preco(pr)) for p, v, pr in linhas[:limite]]
+    return previa, len(linhas)

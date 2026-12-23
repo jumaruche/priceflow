@@ -139,7 +139,7 @@ def test_conferencia_humana_ate_a_publicacao(cenario, tmp_path):
     lote = aprovar_lote(lote, PESSOA, "lote conferido por inteiro")
     integral = exportar_publicacao(lote, tmp_path / "pub2", date(2030, 1, 10))
     assert integral.integral and integral.incluidos == len(lote.registros)
-    precos = {(l[3], l[2]) for l in [[c.value for c in row] for row in load_workbook(integral.arquivo)["Precos"].iter_rows(min_row=2)]}
+    precos = {(l[0], l[3]) for l in [[c.value for c in row] for row in load_workbook(integral.arquivo)["Tabela de preços"].iter_rows(min_row=2)]}
     assert ("AA-1", D("1250.00")) in precos and ("CC-3", D("1390.00")) in precos
 
     depois = exportar_publicacao(lote, tmp_path / "pub3", date(2030, 4, 2))

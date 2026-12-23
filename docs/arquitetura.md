@@ -289,9 +289,13 @@ reaplicado quando o lote é reconstruído (decisão cujo registro mudou vira "ó
 **Exportação (`export.py`).** `exportar_conferencia`: todos os registros, com valor impresso,
 original, reconciliado, status, evidência e alertas. `exportar_publicacao`: só `aprovado` e
 aplicável na data, com o preço do período; recusa data anterior à vigência e lote incompleto;
-`PARCIAL` no nome do arquivo e na aba Resumo, com a lista do que ficou de fora, a menos que o
-lote tenha sido aprovado por inteiro (`INTEGRAL`). Abas: Precos, Vigencias, Excecoes,
-Condicoes, Resumo.
+`PARCIAL` no nome do arquivo e na aba Conferência, com a lista do que ficou de fora, a menos que o
+lote tenha sido aprovado por inteiro (`INTEGRAL`). A planilha de conferência mantém as abas Precos,
+Vigencias, Excecoes, Condicoes e Resumo. A de publicação tem três abas para a equipe de compras:
+**Tabela de preços** (código, produto, variação com medidas, configuração, acabamento e revestimento,
+preço em R$, situação, vigência inicial e final), **Condições comerciais** e **Conferência** (aprovação,
+pendências, rejeições, origem no PDF, histórico de decisões e períodos de preço). O arquivo leva o
+sufixo `_v2` e não sobrescreve os arquivos do layout anterior.
 
 **Auditoria.** `Lote.auditoria` (e `auditoria.jsonl`): quando, etapa, registro, regra, campo,
 valor anterior e novo, estado anterior e posterior, página, evidência, responsável e

@@ -34,6 +34,13 @@ classificadores); não foi feita análise jurídica.
 | uvicorn | BSD-3-Clause | watchdog | Apache-2.0 |
 | websockets | BSD-3-Clause | | |
 
+## Fonte (redesign B)
+
+- **Plus Jakarta Sans** (arquivo `static/PlusJakartaSans-latin.woff2`, subconjunto latino, variável 400–800), baixada do
+  Google Fonts e servida pelo próprio app. Licença indicada pelo Google Fonts: SIL Open Font License 1.1 (permite uso e
+  redistribuição junto do aplicativo). **Não foi lida no arquivo**: o texto da licença deve ser conferido e incluído antes de
+  qualquer redistribuição. Não é GPL/AGPL; fica registrada para a decisão do responsável.
+
 ## Pontos de atenção
 
 - **Nenhuma dependência AGPL, GPL ou LGPL** foi encontrada nos metadados de todas as

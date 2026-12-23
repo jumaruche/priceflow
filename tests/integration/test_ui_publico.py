@@ -1,4 +1,4 @@
-"""Demonstração pública (`app_publico.py`) de ponta a ponta com AppTest.
+"""Demonstração pública (`app_publico.py`) de ponta a ponta com AppTest, na nova jornada.
 
 Sem navegador, sem rede, sem chave de API, sem chamada paga. A pessoa que decide é fictícia.
 """
@@ -12,13 +12,21 @@ from openpyxl import load_workbook
 from streamlit.testing.v1 import AppTest
 
 from priceflow.ui import servico as sv
-from priceflow.ui.telas import TELAS
+from tests.integration.ui_apoio import (
+    CODIGO_TECNICO,
+    PESSOA,
+    S1,
+    S2,
+    S3,
+    aprovar_tudo_pelo_servico,
+    botao,
+    escolher_exemplo,
+    informar_nome,
+    texto_visivel,
+)
 
 RAIZ = Path(__file__).resolve().parents[2]
 APP = str(RAIZ / "app_publico.py")
-PESSOA = "Pessoa Fictícia de Teste"
-S1 = "13137b7c94bb"
-HASHES_DEMO = {"13137b7c94bb", "da10d695a07f", "c6be0404a048"}
 
 
 @pytest.fixture
@@ -38,50 +46,38 @@ def iniciar() -> AppTest:
     return at
 
 
-def ir_para(at: AppTest, tela: str) -> AppTest:
-    return at.sidebar.radio[0].set_value(tela).run()
+def conferir(hash12: str = S1, nome: str = PESSOA) -> AppTest:
+    return informar_nome(escolher_exemplo(iniciar(), hash12), nome)
 
 
-def botao(at: AppTest, rotulo: str):
-    return next(b for b in at.button if b.label == rotulo)
-
-
-def abrir_s1(at: AppTest) -> AppTest:
-    cartoes = [b for b in at.button if b.label == "Abrir"]
-    assert len(cartoes) == 3
-    next(b for b in cartoes if b.key.endswith(S1)).click().run()
-    assert not at.exception
-    return at
-
-
-def textos(at: AppTest) -> str:
-    partes = [*at.markdown, *at.caption, *at.error, *at.warning, *at.info, *at.success]
-    return " ".join(str(p.value) for p in partes)
-
-
-def pasta_da_sessao(at: AppTest) -> Path:
+def pasta(at: AppTest) -> Path:
     return at.session_state["pasta_de_sessao"].caminho
 
 
-def test_inicia_em_demonstracao_com_os_tres_documentos_e_aviso_claro(ambiente):
+def diario(at: AppTest, hash12: str = S1) -> Path:
+    return pasta(at) / "_demonstracao" / hash12 / "m4" / "decisoes.jsonl"
+
+
+def test_inicia_em_demonstracao_com_os_tres_exemplos_e_aviso_claro(ambiente):
     at = iniciar()
     assert at.session_state["publico"] is True and at.session_state["demonstracao"] is True
-    assert len(at.sidebar.toggle) == 0  # não há como sair da demonstração
-    cartoes = [b for b in at.button if b.label == "Abrir"]
-    assert {b.key.rsplit("_", 1)[-1] for b in cartoes} == HASHES_DEMO
-    t = textos(at)
-    assert "Demonstração pública" in t and "geradas anteriormente" in t and "sintéticos" in t
-    assert "sk-" not in t and "chave-ficticia" not in t
+    assert len(at.toggle) == 0  # não há como sair da demonstração
+    assert len(at.radio(key="exemplo").options) == 3
+    visivel = texto_visivel(at)
+    # sem faixa fixa no topo (decisão da aprovação visual): o aviso fica na própria tela Importar
+    assert "Demonstração pública" not in visivel
+    assert "inventadas" in visivel and "só nesta sessão" in visivel
+    assert "Nenhuma nova chamada à IA" in visivel
+    assert "sk-" not in visivel and "chave-ficticia" not in texto_visivel(at, com_recolhidos=True)
 
 
-def test_nao_ha_envio_de_pdf_nem_extracao_ao_vivo_em_nenhuma_tela(ambiente):
-    at = iniciar()
-    for tela in TELAS:
-        ir_para(at, tela)
-        assert not at.exception
-        assert len(at.get("file_uploader")) == 0
-        assert "Extrair com a API" not in textos(at)
-    abrir_s1(iniciar())  # abrir uma execução armazenada continua funcionando
+def test_nao_ha_envio_de_pdf_nem_extracao_ao_vivo_em_nenhuma_etapa(ambiente):
+    at = conferir()
+    for etapa in (0, 1, 2):
+        at.session_state["etapa"] = etapa
+        at.run()
+        assert not at.exception and len(at.get("file_uploader")) == 0
+        assert "Estimar" not in texto_visivel(at, com_recolhidos=True)
 
 
 def test_trava_do_servidor_vale_mesmo_se_a_tela_fosse_contornada(ambiente):
@@ -91,66 +87,59 @@ def test_trava_do_servidor_vale_mesmo_se_a_tela_fosse_contornada(ambiente):
     assert config.ai_api_key is None  # a chave do ambiente nunca chega à demonstração
 
 
+def test_os_tres_exemplos_abrem_na_demonstracao_publica(ambiente):
+    for hash12 in (S1, S2, S3):
+        at = escolher_exemplo(iniciar(), hash12)
+        assert at.title[0].value == "Confira os itens" and "Pendência 1 de" in texto_visivel(at)
+        assert not CODIGO_TECNICO.search(texto_visivel(at))
+
+
 def test_dois_visitantes_nao_compartilham_pasta_nem_decisoes(ambiente):
-    a, b = abrir_s1(iniciar()), abrir_s1(iniciar())
-    assert pasta_da_sessao(a) != pasta_da_sessao(b)
-    a.sidebar.text_input[0].set_value(PESSOA).run()
-    ir_para(a, TELAS[2])
-    a.text_area[0].set_value("decisão do visitante A")
+    a, b = conferir(), conferir()
+    assert pasta(a) != pasta(b)
     botao(a, "Rejeitar").click().run()
     assert not a.exception and not a.error
-
-    diario_a = pasta_da_sessao(a) / "_demonstracao" / S1 / "m4" / "decisoes.jsonl"
-    diario_b = pasta_da_sessao(b) / "_demonstracao" / S1 / "m4" / "decisoes.jsonl"
-    assert len([json.loads(l) for l in diario_a.read_text(encoding="utf-8").splitlines()]) == 1
-    assert not diario_b.exists()
-
-    ir_para(b, TELAS[1])  # o painel de B não conta a rejeição de A
-    assert b.session_state["sessao"].lote.registros == abrir_s1(iniciar()).session_state["sessao"].lote.registros
+    assert len([json.loads(l) for l in diario(a).read_text(encoding="utf-8").splitlines()]) == 1
+    assert not diario(b).exists()
+    assert sv.resumo_da_conferencia(b.session_state["sessao"].lote).rejeitados == 0
+    assert sv.resumo_da_conferencia(a.session_state["sessao"].lote).rejeitados == 1
 
 
 def test_reiniciar_afeta_so_a_propria_sessao(ambiente):
-    a, b = abrir_s1(iniciar()), abrir_s1(iniciar())
+    a, b = conferir(), conferir()
     for at in (a, b):
-        at.sidebar.text_input[0].set_value(PESSOA).run()
-        ir_para(at, TELAS[2])
-        at.text_area[0].set_value("teste")
         botao(at, "Rejeitar").click().run()
-    diario_a = pasta_da_sessao(a) / "_demonstracao" / S1 / "m4" / "decisoes.jsonl"
-    diario_b = pasta_da_sessao(b) / "_demonstracao" / S1 / "m4" / "decisoes.jsonl"
-    assert diario_a.is_file() and diario_b.is_file()
-
+    assert diario(a).is_file() and diario(b).is_file()
     botao(a, "Reiniciar demonstração").click().run()
-
-    assert not diario_a.exists() and a.session_state["sessao"] is None
-    assert diario_b.is_file()
+    assert not diario(a).exists() and a.session_state["sessao"] is None
+    assert diario(b).is_file()
 
 
 def test_preco_suspeito_nao_e_aprovado_sem_fonte_na_demonstracao_publica(ambiente):  # R11
-    at = abrir_s1(iniciar())
-    at.sidebar.text_input[0].set_value(PESSOA).run()
-    ir_para(at, TELAS[2])
-    exige = next(f for f in sv.fila_de_conferencia(at.session_state["sessao"].lote) if f["exige_fonte"])
+    at = conferir()
+    exige = next(f for f in sv.fila_com_adiados(at.session_state["sessao"].lote) if f["exige_fonte"])
     at.session_state["registro_atual"] = exige["id"]
     at.run()
-    at.text_area[0].set_value("tentativa sem fonte")
-    botao(at, "Aprovar").click().run()
+    botao(at, "Confirmar").click().run()
     assert any("informe a fonte que o resolve" in e.value for e in at.error)
-    assert not (pasta_da_sessao(at) / "_demonstracao" / S1 / "m4" / "decisoes.jsonl").exists()
+    assert not diario(at).exists()
 
 
-def test_planilha_de_conferencia_e_gerada_na_pasta_da_sessao_e_abre(ambiente):
-    at = abrir_s1(iniciar())
-    ir_para(at, TELAS[5])
-    botao(at, "Gerar planilha de conferência").click().run()
-    assert not at.exception
-    (planilha,) = (pasta_da_sessao(at) / "_demonstracao" / S1 / "m6").glob("priceflow_conferencia_DEMONSTRACAO_*.xlsx")
-    assert load_workbook(planilha).sheetnames
+def test_planilha_e_gerada_na_pasta_da_sessao_e_abre(ambiente):  # R07
+    at = conferir()
+    at.session_state["sessao"] = aprovar_tudo_pelo_servico(at.session_state["sessao"])
+    at.session_state["etapa"] = 2
+    at.run()
+    botao(at, "Aprovar o lote").click().run()
+    assert not at.exception and not at.error
+    (planilha,) = (pasta(at) / "_demonstracao" / S1 / "m6").glob("priceflow_publicacao_DEMONSTRACAO_INTEGRAL_*.xlsx")
+    assert load_workbook(planilha).sheetnames == ["Tabela de preços", "Condições comerciais", "Conferência"]
+    assert [b.label for b in at.get("download_button")][0] == "Baixar planilha Excel"
     assert not (ambiente / "out_local").exists()  # nada vai para as saídas locais do servidor
 
 
 def test_nenhuma_chamada_paga_e_registrada(ambiente):
-    at = abrir_s1(iniciar())
-    ir_para(at, TELAS[5])
-    botao(at, "Gerar planilha de conferência").click().run()
+    at = conferir()
+    at.session_state["etapa"] = 2
+    at.run()
     assert not list(ambiente.rglob("custos.jsonl"))

@@ -426,8 +426,8 @@ def test_publicacao_parcial_nunca_se_apresenta_como_integral(s1):
     resultado = sv.gerar_publicacao(sessao, date(2030, 3, 1))
     assert resultado.integral is False and "PARCIAL" in resultado.arquivo.name and "DEMONSTRACAO" in resultado.arquivo.name
     assert resultado.excluidos and all(motivo for _, motivo in resultado.excluidos)
-    resumo = load_workbook(resultado.arquivo)["Resumo"]
-    assert str(resumo["A2"].value).startswith("PUBLICAÇÃO PARCIAL")
+    conferencia = load_workbook(resultado.arquivo)["Conferência"]
+    assert str(conferencia["A1"].value).startswith("PUBLICAÇÃO PARCIAL")
 
 
 def test_data_sugerida_respeita_a_vigencia_da_tabela(s1):

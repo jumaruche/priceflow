@@ -1,10 +1,15 @@
 [theme]
 base = "light"
-primaryColor = "#4F5B2A"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F4F5F1"
-textColor = "#23272B"
-font = "sans serif"
+primaryColor = "#3A2E8F"
+backgroundColor = "#FFF8F0"
+secondaryBackgroundColor = "#F4EFFB"
+textColor = "#1F1B3A"
+font = "Plus Jakarta Sans"
+
+[[theme.fontFaces]]
+family = "Plus Jakarta Sans"
+url = "app/static/PlusJakartaSans-latin.woff2"
+weight = "400 800"
 
 [server]
 # CONFIGURACAO-DA-HOSPEDAGEM-PUBLICA (só existe na branch `deploy-publico`; NÃO vai para a `main`).
@@ -12,6 +17,8 @@ font = "sans serif"
 # `address = "localhost"` para a versão local. A proteção contra XSRF e CORS do Streamlit fica LIGADA
 # (padrão), e o envio de arquivos fica desativado no servidor (`app_publico.py`).
 headless = true
+# Serve a pasta `static/` (fonte Plus Jakarta Sans, licença OFL) junto com o app: sem serviço externo.
+enableStaticServing = true
 maxUploadSize = 1
 
 [browser]

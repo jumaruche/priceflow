@@ -2,6 +2,8 @@
 
 Escrito para: o responsável técnico que aprova a M6 e quem vai avaliar a aplicação.
 
+> **Nota (redesign):** na branch `redesign-ux` a navegação por seções descrita abaixo foi substituída por uma jornada em três passos (Importar, Conferir, Exportar). Ver `docs/redesign_ux.md`. Este documento descreve a M6 como foi entregue.
+
 **Estado:** implementada e testada; o código está no repositório público `priceflow` (a aplicação não foi implantada). Nenhuma chamada paga
 foi feita na M6 (`outputs/custos.jsonl` continua com as mesmas 5 linhas da M3/E1).
 

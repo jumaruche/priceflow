@@ -1,12 +1,13 @@
-"""Telas Streamlit. Só apresentação: toda decisão passa por `priceflow.ui.servico`.
+"""Telas Streamlit: uma jornada de três etapas (Importar → Conferir → Exportar).
 
-Quem decide é uma pessoa identificada na barra lateral (sem login: o nome informado fica
-registrado em cada decisão). O PDF original só é lido.
+Só apresentação: toda decisão passa por `priceflow.ui.servico`, que encaminha para `review` (as
+proteções continuam as mesmas). Quem decide é uma pessoa que digita o nome na etapa Conferir (sem
+login: o nome fica registrado em cada decisão). O PDF original só é lido. Tudo o que é técnico
+(códigos de alerta, evidências, vigências, custos, auditoria) fica em seções recolhidas.
 """
 
 import hashlib
-import time
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -14,18 +15,17 @@ import streamlit as st
 
 from priceflow.config import Configuracao
 from priceflow.export import ErroPublicacao
-from priceflow.ingestion import ErroIngestao, ingerir_pdf
+from priceflow.ingestion import ErroIngestao
 from priceflow.pipeline import ErroPipeline, OrcamentoExcedido
 from priceflow.provider import ErroProvedor, criar_provedor
 from priceflow.review import CAMPOS_EDITAVEIS, ErroRevisao
-from priceflow.schemas import StatusValidacao, TipoPreco
+from priceflow.schemas import TipoPreco
+from priceflow.ui import linguagem
 from priceflow.ui import servico as sv
 from priceflow.ui.formatos import (
     ROTULO_SEVERIDADE,
-    ROTULO_STATUS,
     ROTULO_TIPO_PRECO,
     ROTULO_VERIFICACAO,
-    formatar_data,
     formatar_data_hora,
     formatar_percentual,
     formatar_segundos,
@@ -33,30 +33,36 @@ from priceflow.ui.formatos import (
 )
 from priceflow.ui.render import ErroDeRenderizacao, renderizar_pagina
 from priceflow.ui.tema import (
-    TOM_ORIGEM,
     TOM_SEVERIDADE,
     TOM_STATUS,
     TOM_VERIFICACAO,
     aplicar_tema,
+    aviso,
+    aviso_de_demonstracao,
     bloco_de_alerta,
     cartao,
     chip,
+    custo_estimado,
     faixa,
+    ilustracao,
+    item,
+    motivo,
+    numero,
     pares,
+    passos_da_importacao,
+    previa_da_planilha,
+    resumo_da_exportacao,
+    topo,
     trecho,
 )
 
-TELAS = (
-    "1 · Importação",
-    "2 · Painel operacional",
-    "3 · Conferência",
-    "4 · Conferência agrupada",
-    "5 · Tabela consolidada",
-    "6 · Exportação",
-)
+ETAPAS = ("Importar", "Conferir", "Exportar")
+VISOES = ("Pendências", "Todos os produtos")
 _ERROS_ESPERADOS = (
     sv.ErroInterface, ErroRevisao, ErroPublicacao, ErroIngestao, ErroPipeline, OrcamentoExcedido, ErroProvedor,
 )  # fmt: skip
+_MOTIVO_PADRAO_CONFIRMAR = "Conferido no PDF pela pessoa responsável."
+_MOTIVO_PADRAO_REJEITAR = "Rejeitado na conferência."
 
 
 def html(conteudo: str) -> None:
@@ -92,63 +98,66 @@ def _config(raiz: Path) -> Configuracao:
     return base
 
 
-def _aviso_publico() -> None:
-    html(faixa(
-        "<b>Demonstração pública.</b> As respostas de IA foram <b>geradas anteriormente</b> e estão armazenadas: "
-        "nenhuma chave de API existe neste ambiente e nenhuma chamada paga é feita. Os três documentos são "
-        "<b>sintéticos (inventados)</b>. Suas decisões e planilhas ficam numa pasta temporária exclusiva desta "
-        "sessão e somem ao fechar a página; outros visitantes não as veem. Não envie dados reais: "
-        "o envio de PDF e a extração ao vivo estão desativados no servidor.",
-        "atencao", ja_seguro=True,
-    ))
-
-
 def _sessao() -> sv.Sessao | None:
     return st.session_state.get("sessao")
 
 
 def _invalidar_exportacoes() -> None:
-    """Planilhas e prévias descrevem um estado do lote; depois de uma decisão já não valem."""
+    """Planilhas descrevem um estado do lote; depois de uma decisão já não valem."""
     st.session_state.pop("exportacao", None)
-    st.session_state.pop("previa_de_publicacao", None)
 
 
 def _definir_sessao(sessao: sv.Sessao | None) -> None:
     st.session_state["sessao"] = sessao
-    st.session_state.pop("registro_atual", None)
+    for chave in ("registro_atual", "corrigindo", "pendencias_iniciais", "planilha_atualizada", "todas_decididas"):
+        st.session_state.pop(chave, None)
+    st.session_state["adiados"] = []
     _invalidar_exportacoes()
 
 
 def _atualizar_sessao(sessao: sv.Sessao) -> None:
+    """Guarda a sessão decidida e regrava a planilha final: cada decisão já fica no Excel.
+
+    A planilha segue a regra de `export` (só itens aprovados); enquanto houver item sem decisão
+    ela é declarada PARCIAL. Quando todos os itens têm decisão, a tela segue sozinha para Exportar.
+    """
     st.session_state["sessao"] = sessao
     _invalidar_exportacoes()
+    resultado, _erro = _planilha_aprovada(sessao)
+    st.session_state["planilha_atualizada"] = resultado is not None
+    resumo = sv.resumo_da_conferencia(sessao.lote)
+    if resumo.lote_completo and resumo.encontrados and not resumo.aguardando_decisao:
+        st.session_state["todas_decididas"] = True
+        _ir_para_etapa(2)
 
 
-def _ir_para(tela: str, id_registro: str | None = None) -> None:
-    """Pede a troca de tela. A troca vale no início da próxima execução (o seletor já existe)."""
-    st.session_state["destino"] = tela
-    if id_registro:
-        st.session_state["registro_atual"] = id_registro
+def _ir_para_etapa(indice: int) -> None:
+    """Pede a troca de etapa. Ela vale no início da próxima execução."""
+    st.session_state["destino"] = indice
 
 
-def _faixa_da_origem(sessao: sv.Sessao) -> None:
-    tom = {"ao_vivo": "oliva", "armazenada": "info", "demonstracao": "atencao"}[sessao.origem.value]
-    texto = f"{chip(sv.ROTULO_ORIGEM[sessao.origem], TOM_ORIGEM[sessao.origem.value])} &nbsp; " + (
-        "As decisões ficam numa cópia dos dados de demonstração; os arquivos originais não são alterados."
-        if sessao.origem is sv.Origem.DEMONSTRACAO else
-        "Custos, tempos e tokens são os medidos na execução original."
-        if sessao.origem is sv.Origem.ARMAZENADA else
-        "Custo e tempos desta execução foram medidos agora e registrados em outputs/custos.jsonl."
-    )
-    html(faixa(texto, "atencao" if sessao.origem is sv.Origem.DEMONSTRACAO else "oliva" if tom == "oliva" else "info", ja_seguro=True))
+def _abrir(sessao: sv.Sessao) -> None:
+    _definir_sessao(sessao)
+    st.session_state["pendencias_iniciais"] = sv.resumo_da_conferencia(sessao.lote).atencao
+    _ir_para_etapa(1)
 
 
-def _exigir_sessao() -> sv.Sessao | None:
-    sessao = _sessao()
-    if sessao is None:
-        html(faixa("Nenhum documento aberto. Abra um processamento na tela <b>1 · Importação</b>.", "info", ja_seguro=True))
-        st.button("Ir para a importação", on_click=_ir_para, args=(TELAS[0],))
-    return sessao
+def _recomecar() -> None:
+    _definir_sessao(None)
+    _ir_para_etapa(0)
+
+
+def _mensagem_de_erro(erro: Exception) -> str:
+    """Erro esperado, dito em linguagem de quem usa e com o próximo passo."""
+    if isinstance(erro, ErroIngestao):
+        return f"Não foi possível ler este PDF ({erro}). Confira se o arquivo é uma tabela de preços em PDF e tente de novo."
+    if isinstance(erro, OrcamentoExcedido):
+        return "O custo estimado passa do limite configurado, então o processamento foi bloqueado. Fale com quem administra o PriceFlow."
+    if isinstance(erro, ErroProvedor):
+        return f"O serviço de leitura não respondeu ({erro}). Tente de novo em alguns minutos; nada foi publicado."
+    if isinstance(erro, ErroPipeline):
+        return f"O processamento não terminou ({erro}). Nada foi publicado nem marcado como completo."
+    return linguagem.sem_codigos_tecnicos(str(erro))
 
 
 def _executar(acao):
@@ -156,303 +165,167 @@ def _executar(acao):
     try:
         return acao()
     except _ERROS_ESPERADOS as erro:
-        st.error(str(erro))
-    except KeyError as erro:
-        st.error(f"registro não encontrado: {erro}")
+        st.error(_mensagem_de_erro(erro))
+    except KeyError:
+        st.error("Não encontramos este item. Volte para a lista e tente de novo.")
     return None
 
 
-# ------------------------------------------------------------------------ barra lateral
+def _responsavel() -> str:
+    return st.session_state.get("responsavel", "")
 
 
-def _barra_lateral(raiz: Path) -> None:
-    with st.sidebar:
-        st.markdown("# PriceFlow")
-        html('<div class="pf-marca">Tabelas de preços de fornecedores: extração, conferência e exportação</div>')
-        st.write("")
-        st.radio("Etapa", TELAS, key="tela", label_visibility="collapsed")
-        st.divider()
-        st.text_input(
-            "Responsável pela conferência", key="responsavel",
-            placeholder="Ex.: Pessoa Fictícia de Teste" if _publico() else "Nome de quem decide",
-            help="Sem login. O nome informado é gravado em cada decisão. Nomes como 'sistema' ou 'ia' são recusados.",
-        )
-        if _publico():
-            html(chip("Demonstração pública", "atencao"))
-            st.caption("Respostas de IA geradas antes e armazenadas. Sem chave de API, sem envio de PDF, sem custo.")
-        else:
-            st.toggle(
-                "Modo demonstração", key="demonstracao", on_change=lambda: _definir_sessao(None),
-                help="Abre execuções armazenadas que acompanham o projeto, sem chave de API, numa cópia dos dados.",
-            )
-        if st.session_state.get("demonstracao"):
-            if st.button("Reiniciar demonstração", help="Recria a cópia e descarta as decisões de teste."):
-                sv.preparar_demonstracao(raiz / "demo", _config(raiz).outputs_dir, reiniciar=True)
-                _definir_sessao(None)
-                st.toast("Demonstração reiniciada: decisões de teste descartadas.")
-        sessao = _sessao()
-        if sessao is not None:
-            st.divider()
-            st.caption("Documento aberto")
-            st.write(sessao.lote.documento.nome_arquivo)
-            html(chip(sv.ROTULO_ORIGEM[sessao.origem].split(":")[0].split("(")[0].strip(), TOM_ORIGEM[sessao.origem.value]))
+def _campo_de_nome() -> None:
+    """Pede o nome de quem decide. O valor é guardado à parte: o campo some quando a etapa muda."""
+    st.session_state["responsavel"] = st.text_input(
+        "Seu nome", value=_responsavel(), key="campo_nome", placeholder="Ex.: Maria Souza",
+        help="Sem login. O nome fica registrado em cada decisão.",
+    )
 
 
-# ------------------------------------------------------------------------- 1 · Importação
+# ------------------------------------------------------------------------- 1 · Importar
 
 
-def _cartao_de_execucao(e: sv.ExecucaoArmazenada, config: Configuracao, origem: sv.Origem, chave: str) -> None:
-    with st.container(border=True):
-        c1, c2 = st.columns([4, 1])
-        with c1:
-            st.markdown(f"**{e.nome}**")
-            if e.descricao:
-                st.caption(e.descricao)
-            html(" ".join(filter(None, [
-                chip(e.fornecedor, "neutro") if e.fornecedor else None,
-                chip(f"versão {e.versao}", "neutro") if e.versao else None,
-                chip(f"{e.registros} registros" if e.registros is not None else "ainda não aberto: fornecedor e versão aparecem ao abrir", "neutro"),
-                chip(f"{e.decisoes} decisão(ões) gravada(s)", "oliva" if e.decisoes else "neutro"),
-            ])))
-            st.caption(
-                f"Execução original: {formatar_data_hora(e.gerada_em)} · modelo {e.modelo or 'não registrado'} · "
-                f"custo {formatar_usd(e.custo_usd)} · hash {e.hash12}"
-            )
-        with c2:
-            if e.pdf is None:
-                st.caption("PDF não localizado: envie o mesmo arquivo para abrir.")
-            elif st.button("Abrir", key=f"abrir_{chave}_{e.hash12}", type="primary", width="stretch"):
-                sessao = _executar(lambda: sv.abrir_execucao(e.pdf, config, origem, st.session_state.get("data_ref")))
-                if sessao is not None:
-                    _definir_sessao(sessao)
-                    _ir_para(TELAS[1])
-                    st.rerun()
+def _nome_do_exemplo(e: sv.ExecucaoArmazenada) -> str:
+    """Título curto do exemplo (o manifesto da demonstração), nunca a descrição técnica."""
+    titulo = (e.titulo or e.nome).replace("Documento sintético", "Exemplo")
+    return titulo
 
 
-def _progresso_real(status, barra):
-    """Mostra só eventos reais do pipeline (nada simulado)."""
-    inicio = time.perf_counter()
-
-    def mostrar(e: dict) -> None:
-        etapa, estado = e["etapa"], e.get("estado")
-        if etapa == "ingestao":
-            status.write(f"PDF validado: {e['paginas']} página(s) em {e['blocos']} chamada(s) previstas.")
-        elif etapa == "chamada" and estado == "iniciada":
-            status.update(label=f"Aguardando a resposta do modelo (chamada {e['indice']} de {e['total']})…")
-            status.write(
-                f"Chamada {e['indice']}/{e['total']} enviada (páginas {e['paginas'][0]}–{e['paginas'][1]}): "
-                f"{e['tokens_entrada_estimados']} tokens de entrada estimados; pior caso US$ {e['pior_caso_usd']}. "
-                "Uma chamada não tem progresso intermediário: pode levar vários minutos."
-            )
-        elif etapa == "chamada" and estado == "concluida":
-            barra.progress(e["indice"] / e["total"], text=f"{e['indice']} de {e['total']} chamadas concluídas")
-            status.write(
-                f"Chamada {e['indice']}/{e['total']} concluída em {formatar_segundos(e['duracao_s'])}: "
-                f"{e['tokens_entrada']} tokens de entrada, {e['tokens_saida']} de saída, US$ {e['custo_usd']}."
-            )
-        elif etapa == "resposta_reutilizada":
-            status.write(f"Resposta salva reutilizada ({e['arquivo']}): a API não foi chamada.")
-        elif etapa == "local" and estado == "iniciada":
-            status.update(label="Processamento local: conversão, regras comerciais, evidências e validação…")
-        elif etapa == "local":
-            status.write(f"Processamento local concluído: {e['registros']} registros. Tempo total {formatar_segundos(time.perf_counter() - inicio)}.")
-
-    return mostrar
-
-
-def _importar_novo(config: Configuracao) -> None:
-    if _publico():
-        st.error("O envio de PDF está desativado na demonstração pública.")
+def _importar_exemplo(raiz: Path, config: Configuracao) -> None:
+    sv.preparar_demonstracao(raiz / "demo", config.outputs_dir)
+    _lead("Escolha um exemplo e veja a conferência acontecer. São tabelas de preços inventadas.")
+    execs = sorted((e for e in sv.listar_execucoes(config) if e.pdf is not None), key=lambda e: e.titulo or e.nome)
+    if not execs:
+        st.warning("Os exemplos não foram encontrados. Recarregue a página.")
         return
-    st.subheader("Enviar um PDF")
-    enviado = st.file_uploader("PDF da tabela de preços", type=["pdf"], key="upload")
+    por_hash = {e.hash12: e for e in execs}
+    escolhido = st.radio("Exemplo", list(por_hash), format_func=lambda h: _nome_do_exemplo(por_hash[h]), key="exemplo", label_visibility="collapsed")
+    html(aviso(
+        "<b>Nenhuma nova chamada à IA.</b> Usamos a leitura que já está salva para este exemplo; ela foi feita antes, "
+        "uma única vez." + (" O que você decidir fica só nesta sessão e não aparece para outras pessoas." if _publico() else ""),
+        "ok", ja_seguro=True,
+    ))
+    if st.button("Processar tabela", type="primary", key="processar_exemplo"):
+        e = por_hash[escolhido]
+        with st.spinner("Processando a tabela…"):
+            sessao = _executar(lambda: sv.abrir_execucao(e.pdf, config, sv.Origem.DEMONSTRACAO, None))
+        if sessao is not None:
+            _abrir(sessao)
+            st.rerun()
+
+
+def _importar_pdf(raiz: Path, config: Configuracao) -> None:
+    _lead("Envie o PDF do fornecedor. Antes de ler, mostramos a estimativa de custo e você decide se continua.")
+    enviado = st.file_uploader("PDF da tabela de preços", type=["pdf"], key="upload", label_visibility="collapsed")
     if enviado is None:
+        st.button("Processar tabela", type="primary", disabled=True, key="processar_vazio")
         return
     conteudo = enviado.getvalue()
     pdf = _executar(lambda: sv.guardar_pdf(enviado.name, conteudo, config))
     if pdf is None:
         return
-    documento = ingerir_pdf(pdf, config)
-    tipos = {t: sum(p.tipo.value == t for p in documento.paginas) for t in ("textual", "mista", "imagem")}
-    html(pares({
-        "Arquivo": enviado.name, "Tamanho": f"{len(conteudo) / 1024:.0f} KB",
-        "SHA-256": documento.arquivo_id, "Páginas": str(len(documento.paginas)),
-        "Tipos de página": ", ".join(f"{n} {t}" for t, n in tipos.items() if n),
-    }))
-    st.caption(
-        "Fornecedor, versão e vigência são identificados pela extração (IA) e aparecem depois que o "
-        "documento é processado: a interface não tenta adivinhá-los antes."
-    )
-    st.checkbox("Usar data de referência específica (padrão: hoje)", key="usar_data_ref")
-    st.session_state["data_ref"] = (
-        st.date_input("Data de referência", value=date.today(), key="data_ref_valor", format="DD/MM/YYYY")
-        if st.session_state.get("usar_data_ref") else None
-    )
     existente = next((e for e in sv.listar_execucoes(config) if e.hash12 == hashlib.sha256(conteudo).hexdigest()[:12]), None)
     if existente is not None:
-        html(faixa("Já existe uma resposta salva para este PDF: abrir <b>não chama a API</b> e não tem custo.", "info", ja_seguro=True))
-        if st.button("Abrir sem chamar a API", type="primary", key="abrir_existente"):
-            sessao = _executar(lambda: sv.abrir_execucao(pdf, config, sv.Origem.ARMAZENADA, st.session_state.get("data_ref")))
+        st.caption("Este arquivo já foi lido antes. Abrir a leitura salva não tem custo.")
+        if st.button("Processar tabela", type="primary", key="abrir_existente"):
+            with st.spinner("Processando a tabela…"):
+                sessao = _executar(lambda: sv.abrir_execucao(pdf, config, sv.Origem.ARMAZENADA, None))
             if sessao is not None:
-                _definir_sessao(sessao)
-                _ir_para(TELAS[1])
+                _abrir(sessao)
                 st.rerun()
         return
-    _extracao_com_api(pdf, config)
+    _ler_com_ia(pdf, config)
 
 
-def _extracao_com_api(pdf: Path, config: Configuracao) -> None:
-    if _publico():
-        st.error("A extração com a API está desativada na demonstração pública.")
-        return
-    st.subheader("Extrair com a API (gera custo)")
+def _ler_com_ia(pdf: Path, config: Configuracao) -> None:
+    """Primeira leitura de um PDF: estimativa discreta e confirmação antes de qualquer chamada paga."""
     try:
         provedor = criar_provedor(config)
-    except ErroProvedor as erro:
-        st.warning(f"Extração indisponível neste ambiente: {erro}. Configure o arquivo .env (a chave nunca é exibida) ou use o modo demonstração.")
+    except ErroProvedor:
+        html(aviso(
+            "A leitura automática ainda não está configurada neste computador. Peça a quem instalou o PriceFlow para "
+            "configurá-la, ou use os exemplos de demonstração (opção abaixo).", "atencao",
+        ))
+        st.button("Processar tabela", type="primary", disabled=True, key="processar_sem_provedor")
         return
-    if st.button("Estimar custo (só conta tokens)", key="estimar"):
-        estimativa = _executar(lambda: sv.estimar(pdf, provedor, config))
-        if estimativa is not None:
-            st.session_state["estimativa"] = (str(pdf), estimativa)
     guardada = st.session_state.get("estimativa")
     if not guardada or guardada[0] != str(pdf):
-        st.caption("A extração só é liberada depois da estimativa e da sua confirmação do gasto.")
+        if st.button("Processar tabela", type="primary", key="processar"):
+            with st.spinner("Calculando o custo estimado…"):
+                est = _executar(lambda: sv.estimar(pdf, provedor, config))
+            if est is not None:
+                st.session_state["estimativa"] = (str(pdf), est)
+                st.rerun()
+        st.caption("Antes de ler a tabela, mostramos o custo estimado e pedimos a sua confirmação.")
         return
     est = guardada[1]
-    c = st.columns(4)
-    c[0].metric("Tokens de entrada", sum(b[2] for b in est.blocos))
-    c[1].metric("Pior caso desta extração", formatar_usd(est.pior_caso_usd))
-    c[2].metric("Gasto acumulado registrado", formatar_usd(est.acumulado_usd))
-    c[3].metric("Teto configurado", formatar_usd(est.teto_usd))
     if not est.cabe_no_teto:
-        st.error("O pior caso somado ao gasto acumulado passa do teto configurado: a extração está bloqueada.")
+        st.error("O custo estimado passa do limite configurado, então o processamento está bloqueado. Fale com quem administra o PriceFlow.")
         return
-    confirmado = st.checkbox(
-        f"Confirmo o gasto de até {formatar_usd(est.pior_caso_usd)} (pior caso) com chamadas pagas à API", key="confirma_gasto"
-    )
-    if st.button("Extrair (chama a API)", type="primary", disabled=not confirmado, key="extrair"):
-        barra = st.progress(0.0, text="Preparando…")
-        with st.status("Processando o documento…", expanded=True) as status:
-            sessao = _executar(lambda: sv.processar_ao_vivo(
-                pdf, provedor, config, custo_confirmado=confirmado,
-                data_referencia=st.session_state.get("data_ref"), progresso=_progresso_real(status, barra),
-            ))
-            status.update(label="Concluído" if sessao else "Falhou: nada foi publicado nem marcado como completo", state="complete" if sessao else "error")
+    html(custo_estimado(formatar_usd(est.pior_caso_usd), formatar_usd(est.teto_usd)))
+    confirmado = st.checkbox(f"Confirmo o custo de até {formatar_usd(est.pior_caso_usd)}", key="confirma_gasto")
+    if st.button("Processar tabela", type="primary", disabled=not confirmado, key="extrair"):
+        with st.spinner("Lendo a tabela… isto pode levar alguns minutos."):
+            sessao = _executar(lambda: sv.processar_ao_vivo(pdf, provedor, config, custo_confirmado=confirmado, data_referencia=None))
         if sessao is not None:
-            _definir_sessao(sessao)
-            _ir_para(TELAS[1])
+            _abrir(sessao)
             st.rerun()
 
 
-def tela_importacao(raiz: Path) -> None:
-    st.title("Importação")
+def _escapar(texto: str) -> str:
+    from html import escape
+
+    return escape(texto)
+
+
+def _anteriores(raiz: Path, config: Configuracao) -> None:
+    execs = [e for e in sv.listar_execucoes(config, (raiz / "inputs",)) if e.pdf is not None]
+    if not execs:
+        return
+    with st.expander("Abrir um processamento anterior"):
+        for e in execs:
+            c1, c2 = st.columns([4, 1])
+            c1.markdown(f"**{e.nome}**  \n<span class='pf-nota'>{formatar_data_hora(e.gerada_em)}</span>", unsafe_allow_html=True)
+            if c2.button("Abrir", key=f"abrir_anterior_{e.hash12}", width="stretch"):
+                sessao = _executar(lambda: sv.abrir_execucao(e.pdf, config, sv.Origem.ARMAZENADA, None))
+                if sessao is not None:
+                    _abrir(sessao)
+                    st.rerun()
+
+
+def _alternar_exemplos() -> None:
+    """O interruptor só existe na etapa Importar; o modo é guardado à parte para valer nas outras etapas."""
+    st.session_state["demonstracao"] = bool(st.session_state.get("usar_exemplos"))
+    _definir_sessao(None)
+
+
+def etapa_importar(raiz: Path) -> None:
     config = _config(raiz)
-    demo = bool(st.session_state.get("demonstracao"))
-    if demo:
-        sv.preparar_demonstracao(raiz / "demo", config.outputs_dir)
-        _lead("Modo demonstração: execuções armazenadas de documentos <b>sintéticos (inventados)</b>. Nenhuma chave de API é usada e a API não é chamada.")
-        if _publico():
-            html(faixa("As decisões feitas aqui ficam numa <b>cópia exclusiva desta sessão</b>; os originais da pasta <code>demo/</code> e as sessões de outros visitantes não são tocados.", "atencao", ja_seguro=True))
-        else:
-            html(faixa("As decisões feitas aqui ficam numa <b>cópia</b> dos dados (<code>outputs/_demonstracao</code>); os originais da pasta <code>demo/</code> e as decisões reais não são tocados.", "atencao", ja_seguro=True))
-        execs = sv.listar_execucoes(config)
-        if not execs:
-            st.warning("Nenhuma execução de demonstração encontrada na pasta demo/.")
-        for e in execs:
-            _cartao_de_execucao(e, config, sv.Origem.DEMONSTRACAO, "demo")
-        return
-    _lead("Envie o PDF da tabela de preços ou abra um processamento anterior. Abrir uma resposta já salva é local, gratuito e nunca chama a API.")
-    esquerda, direita = st.columns([1, 1], gap="large")
-    with esquerda:
-        _importar_novo(config)
-    with direita:
-        st.subheader("Processamentos armazenados")
-        execs = sv.listar_execucoes(config, (raiz / "inputs",))
-        if not execs:
-            st.caption("Nenhum processamento anterior em outputs/.")
-        for e in execs:
-            _cartao_de_execucao(e, config, sv.Origem.ARMAZENADA, "arm")
-
-
-# ----------------------------------------------------------------------- 2 · Painel
-
-
-def tela_painel() -> None:
-    st.title("Painel operacional")
-    sessao = _exigir_sessao()
-    if sessao is None:
-        return
-    _faixa_da_origem(sessao)
-    i = sv.indicadores(sessao)
-    with st.expander("Documento", expanded=False):
-        html(pares(sv.identificacao(sessao)))
-    if not i.lote_completo:
-        html(faixa(f"<b>Lote incompleto:</b> {i.paginas_processadas} de {i.paginas_total} páginas processadas. Não pode ser aprovado nem publicado.", "critico", ja_seguro=True))
-    if sessao.orfas:
-        html(faixa(f"{len(sessao.orfas)} decisão(ões) gravada(s) não puderam ser reaplicadas (o registro mudou).", "atencao"))
-
-    st.subheader("Registros")
-    c = st.columns(5)
-    c[0].markdown(cartao("Extraídos", str(i.registros), "no documento"), unsafe_allow_html=True)
-    c[1].markdown(cartao("Consistentes", str(i.por_status["consistente"]), "sem decisão humana ainda"), unsafe_allow_html=True)
-    c[2].markdown(cartao("Pendentes", str(i.por_status["pendente"]), f"{i.criticos_abertos} com alerta crítico", "atencao" if i.por_status["pendente"] else None), unsafe_allow_html=True)
-    c[3].markdown(cartao("Aprovados", str(i.por_status["aprovado"]), formatar_percentual(i.por_status["aprovado"], i.registros) + " do lote", "destaque"), unsafe_allow_html=True)
-    c[4].markdown(cartao("Rejeitados", str(i.por_status["rejeitado"]), formatar_percentual(i.por_status["rejeitado"], i.registros) + " do lote"), unsafe_allow_html=True)
-    estado_lote = "Aprovado por pessoa" if i.lote_aprovado else f"Não aprovado ({i.aguardando_decisao} sem decisão)"
-    st.caption(f"Lote: {estado_lote}. “Consistente” significa que as validações automáticas passaram; não é aprovação.")
-
-    st.subheader("Alertas")
-    a1, a2 = st.columns([1, 2], gap="large")
-    with a1:
-        s = i.alertas_por_severidade
-        st.markdown(cartao("Críticos", str(s["critica"]), tom="critico" if s["critica"] else None), unsafe_allow_html=True)
+    demonstracao = bool(st.session_state.get("demonstracao"))
+    with st.container(key="heroi"):
+        texto, desenho = st.columns([3, 2], gap="large", vertical_alignment="center")
+        with texto:
+            st.title("Importe sua tabela de preços")
+            if demonstracao:
+                _importar_exemplo(raiz, config)
+            else:
+                _importar_pdf(raiz, config)
+            if not _publico():
+                st.toggle(
+                    "Usar os exemplos de demonstração", value=demonstracao, key="usar_exemplos",
+                    on_change=_alternar_exemplos, help="Abre tabelas inventadas com a leitura já salva: sem chave de API e sem custo.",
+                )
+        with desenho:
+            html(ilustracao())
+    if not demonstracao:
         st.write("")
-        st.markdown(cartao("Atenção", str(s["atencao"]), tom="atencao" if s["atencao"] else None), unsafe_allow_html=True)
+        html(passos_da_importacao())
         st.write("")
-        st.markdown(cartao("Informativos", str(s["informativo"])), unsafe_allow_html=True)
-    with a2:
-        if i.alertas_por_categoria:
-            linhas = [
-                {"Categoria": cat, **{ROTULO_SEVERIDADE[k]: v for k, v in sev.items()}, "Total": sum(sev.values())}
-                for cat, sev in i.alertas_por_categoria.items()
-            ]
-            st.dataframe(linhas, hide_index=True, width="stretch")
-        else:
-            st.caption("Nenhum alerta neste lote.")
-    st.write("")
-    with st.expander("Alertas por código"):
-        st.dataframe(
-            [{"Código": c, "Severidade": ROTULO_SEVERIDADE[sv_], "Categoria": cat, "Ocorrências": n} for c, sv_, cat, n in i.alertas_por_codigo],
-            hide_index=True, width="stretch",
-        )
-
-    st.subheader("Evidências")
-    e1, e2 = st.columns([1, 2], gap="large")
-    with e1:
-        st.markdown(cartao(
-            "Registros com valor verificado", str(i.registros_com_valor_verificado),
-            f"{formatar_percentual(i.registros_com_valor_verificado, i.registros)} dos registros · {i.registros_sem_evidencia_de_valor} sem evidência de valor",
-            "destaque",
-        ), unsafe_allow_html=True)
-    with e2:
-        st.dataframe(
-            [{"Origem da evidência": ROTULO_VERIFICACAO.get(k, k), "Evidências": n} for k, n in sorted(i.evidencias_por_estado.items())],
-            hide_index=True, width="stretch",
-        )
-        st.caption("Só “verificada automaticamente” e “confirmada por pessoa” contam como verificação. O que a IA indicou sem verificação local é “não verificado”.")
-
-    st.subheader("Custo e desempenho")
-    origem_medida = "desta execução" if sessao.origem is sv.Origem.AO_VIVO else "da execução original"
-    d = st.columns(4)
-    d[0].markdown(cartao("Custo de processamento", formatar_usd(i.custo_usd), f"{origem_medida}; adicional nesta sessão: US$ {i.custo_adicional_nesta_sessao}"), unsafe_allow_html=True)
-    d[1].markdown(cartao("Latência da IA (soma)", formatar_segundos(i.latencia_ia_s), f"{i.chamadas if i.chamadas is not None else 'n/d'} chamada(s) · " + (", ".join(formatar_segundos(t) for t in i.latencia_por_chamada_s) or "sem detalhe")), unsafe_allow_html=True)
-    d[2].markdown(cartao("Tempo local", formatar_segundos(i.tempo_local_s), "conversão, regras, evidências, validação"), unsafe_allow_html=True)
-    d[3].markdown(cartao("Tokens (entrada / saída)", f"{i.tokens_entrada if i.tokens_entrada is not None else 'não medido'} / {i.tokens_saida if i.tokens_saida is not None else 'não medido'}", i.modelo or "modelo não registrado"), unsafe_allow_html=True)
-    st.caption("Tempo de trabalho humano: não medido (há roteiro controlado de medição na documentação).")
+        _anteriores(raiz, config)
 
 
-# ------------------------------------------------------------------- 3 · Conferência
+# ------------------------------------------------------------------------- 2 · Conferir
 
 
 @st.cache_data(show_spinner=False, max_entries=128)
@@ -461,7 +334,7 @@ def _imagem_da_pagina(sha: str, pagina: int, trechos: tuple[str, ...], _conteudo
 
 
 def _painel_do_pdf(sessao: sv.Sessao, det: dict) -> None:
-    st.subheader("Página do PDF original")
+    st.markdown("**Página original do PDF**")
     trechos = det["trechos_de_valor"]
     paginas = det["paginas"]
     abas = st.tabs([f"Página {p}" for p in paginas]) if len(paginas) > 1 else [st.container()]
@@ -470,409 +343,610 @@ def _painel_do_pdf(sessao: sv.Sessao, det: dict) -> None:
             marcas = tuple(t for p, t in trechos if p == pagina)
             try:
                 img = _imagem_da_pagina(sessao.lote.documento.arquivo_id, pagina, marcas, sessao.documento.conteudo)
-            except ErroDeRenderizacao as erro:
-                st.warning(str(erro))
+            except ErroDeRenderizacao:
+                st.warning("Não foi possível mostrar esta página. Abra o PDF original para conferir.")
                 continue
             st.image(img.png, width="stretch")
-            legenda = "Marcado: trecho indicado pela IA como evidência do valor." if img.marcas else "Sem marca na imagem."
-            st.caption(f"{legenda} A marca é uma ajuda visual (busca de texto) e não substitui a conferência. " + (img.aviso or ""))
-    with st.expander("Texto da camada de texto do PDF (páginas de origem)"):
+            if img.marcas:
+                st.caption("O trecho marcado é onde a leitura encontrou o valor. A marca ajuda, mas não substitui a sua conferência.")
+            else:
+                st.caption("Não foi possível marcar o trecho nesta página: procure o item na imagem.")
+
+
+def _tabela_de_itens(sessao: sv.Sessao, ids: list[str]) -> list[dict]:
+    return [
+        {"Produto": r.produto, "Variação": r.variacao or "—", "Preço": sv.preco_para_exibir(r), "Página": ", ".join(map(str, r.pagina_origem))}
+        for r in (sessao.lote.registro(i) for i in ids)
+    ]
+
+
+def _numeros_da_conferencia(resumo: sv.ResumoDaConferencia) -> None:
+    c = st.columns(3)
+    c[0].markdown(numero("Itens encontrados", resumo.encontrados), unsafe_allow_html=True)
+    c[1].markdown(numero("Itens sem inconsistências", resumo.sem_inconsistencias, "ok"), unsafe_allow_html=True)
+    c[2].markdown(numero("Itens que precisam de atenção", resumo.atencao, "atencao" if resumo.atencao else None), unsafe_allow_html=True)
+    if resumo.consistentes_a_confirmar:
+        st.caption(
+            f"Sem inconsistências não é o mesmo que aprovado: {resumo.consistentes_a_confirmar} ainda aguardam a sua confirmação."
+        )
+
+
+def _para_baixar_completa(resumo: sv.ResumoDaConferencia) -> str:
+    """O que falta para a planilha deixar de ser parcial (frase única, usada nas telas Conferir e Exportar)."""
+    if not resumo.lote_completo:
+        return "Algumas páginas do PDF não foram lidas: o lote precisa estar completo antes de qualquer aprovação."
+    if resumo.aguardando_decisao:
+        return (
+            f"Para baixar a planilha <b>completa</b>, falta decidir <b>{resumo.aguardando_decisao} itens</b> "
+            "(confirmar, corrigir ou rejeitar cada um) e, depois, aprovar o lote na tela Exportar."
+        )
+    if not resumo.lote_aprovado:
+        return "Todos os itens foram decididos. Para a planilha ficar <b>completa</b>, falta aprovar o lote na tela Exportar."
+    return ""
+
+
+def _planilha_em_andamento(sessao: sv.Sessao, resumo: sv.ResumoDaConferencia) -> None:
+    """Faixa com a planilha final, sempre em dia com as decisões já tomadas, e o que falta para ela ficar completa."""
+    resultado, _erro = _planilha_aprovada(sessao)
+    falta = _para_baixar_completa(resumo)
+    if resultado is None:
+        st.caption("A planilha começa a ser gravada na primeira confirmação. Cada decisão sua entra nela na hora.")
+    else:
+        hora = datetime.fromtimestamp(resultado.arquivo.stat().st_mtime).strftime("%H:%M")
+        estado = "completa" if resultado.integral else "<b>parcial</b>: só os itens aprovados"
+        texto, botao = st.columns([3, 1], vertical_alignment="center")
+        with texto:
+            html(f'<div class="pf-nota">Planilha final atualizada às {hora} · {resultado.incluidos} de {resumo.encontrados} itens nela · {estado}.</div>')
+        with botao:
+            _baixar("Baixar Excel parcial" if not resultado.integral else "Baixar Excel", resultado.arquivo, "baixar_planilha_parcial", primario=False)
+    if falta:
+        html(aviso(falta, "atencao", ja_seguro=True))
+
+
+def _progresso(resumo: sv.ResumoDaConferencia) -> None:
+    inicial = max(st.session_state.get("pendencias_iniciais", resumo.atencao), resumo.atencao)
+    feitas = inicial - resumo.atencao
+    if resumo.atencao:
+        html(f'<div class="pf-progresso">Pendência {feitas + 1} de {inicial}</div>')
+        st.progress(feitas / inicial if inicial else 1.0)
+    elif resumo.consistentes_a_confirmar:
+        # Itens com alerta resolvidos, mas os "sem inconsistências" ainda não são aprovados: falta a pessoa.
+        html(
+            f'<div class="pf-progresso">Itens com alerta resolvidos. Faltam confirmar '
+            f'{resumo.consistentes_a_confirmar} itens sem inconsistências</div>'
+        )
+        st.progress((resumo.confirmados + resumo.rejeitados) / resumo.encontrados if resumo.encontrados else 1.0)
+    else:
+        html('<div class="pf-progresso">Todos os itens foram decididos</div>')
+        st.progress(1.0)
+
+
+def _decidir(sessao: sv.Sessao, acao: str, id_registro: str, motivo_texto: str, mensagem: str, *, manter_em_tela: bool = False, **extra) -> None:
+    nova = _executar(lambda: sv.decidir(sessao, acao, id_registro, _responsavel(), motivo_texto, **extra))
+    if nova is not None:
+        _atualizar_sessao(nova)
+        st.session_state["aviso"] = mensagem
+        st.session_state.pop("corrigindo", None)
+        if manter_em_tela:  # a correção devolve o item à fila: ele fica na tela para ser confirmado
+            st.session_state["registro_atual"] = id_registro
+        else:
+            st.session_state.pop("registro_atual", None)
+        st.rerun()
+
+
+def _ler_preco(texto: str) -> Decimal:
+    """Aceita 1234.50 e 1.234,50 (com ou sem R$). Vírgula marca os centavos."""
+    limpo = texto.replace("R$", "").strip().replace(" ", "")
+    if "," in limpo:
+        limpo = limpo.replace(".", "").replace(",", ".")
+    return Decimal(limpo)
+
+
+def _motivos_do_item(det: dict) -> tuple[list[linguagem.Mensagem], int]:
+    exigem = set(det["alertas_que_exigem_fonte"])
+    motivos, extras = linguagem.motivos_simples(det["alertas"], exigem)
+    if det["tem_evidencia_de_valor"] and not det["evidencia_de_valor_comprovada"] and not any(m.titulo == linguagem.CONFERIR_NO_PDF for m in motivos):
+        motivos = [*motivos, linguagem.mensagem_do_alerta("CONFERENCIA_VISUAL_NECESSARIA")]
+    return motivos, extras
+
+
+def _cartao_do_item(det: dict, adiado: bool) -> None:
+    r = det["registro"]
+    c = det["campos"]
+    selos = []
+    if r["status_validacao"] != "pendente":
+        selos.append(chip(linguagem.SITUACAO[r["status_validacao"]], TOM_STATUS[r["status_validacao"]]))
+    selos.append(chip("Página " + ", ".join(map(str, det["paginas"])), "neutro"))
+    if r["tipo_preco"] != "regular":
+        selos.append(chip(ROTULO_TIPO_PRECO.get(r["tipo_preco"], r["tipo_preco"]), "atencao"))
+    if adiado:
+        selos.append(chip("Conferir depois", "info"))
+    nota = f"preço original {c['Preço original']}" if c["Preço original"] not in ("—", c["Preço reconciliado"]) else ""
+    html(item(c["Produto"], c["Variação"], c["Preço reconciliado"], nota, " ".join(selos)))
+
+
+def _grupo_seguro(sessao: sv.Sessao, id_registro: str) -> None:
+    grupo = sv.grupo_do_registro(sessao.lote, id_registro)
+    if grupo is None:
+        return
+    n = len(grupo.elegiveis)
+    with st.expander(f"Outros {n - 1} itens têm a mesma dúvida de tipo: confirmar juntos"):
+        for _campo, _tipo, _base, observacao in grupo.atributos:
+            st.caption(observacao)
+        st.dataframe(_tabela_de_itens(sessao, list(grupo.elegiveis)), hide_index=True, width="stretch")
+        with st.form(f"grupo_{grupo.id_grupo}", clear_on_submit=False):
+            conferiu = st.checkbox(f"Conferi os {n} itens e o tipo da variação")
+            nota = st.text_input("Observação (opcional)")
+            if st.form_submit_button(f"Confirmar os {n} itens", type="primary"):
+                resultado = _executar(lambda: sv.decidir_em_grupo(
+                    sessao, grupo.id_grupo, grupo.elegiveis, _responsavel(), nota.strip() or "Tipo da variação conferido pela pessoa.",
+                    conferiu_todos=conferiu,
+                ))
+                if resultado is not None:
+                    _atualizar_sessao(resultado[0])
+                    st.session_state["aviso"] = f"{len(resultado[1])} itens confirmados, um a um, com o seu nome."
+                    st.session_state.pop("registro_atual", None)
+                    st.rerun()
+
+
+def _formulario_de_decisao(sessao: sv.Sessao, det: dict) -> None:
+    id_registro = det["registro"]["id_registro"]
+    precisa_fonte = det["exige_fonte_para_aprovar"]
+    precisa_conferir = det["tem_evidencia_de_valor"] and not det["evidencia_de_valor_comprovada"]
+    with st.form(f"decidir_{id_registro}", clear_on_submit=False):
+        fonte = ""
+        if precisa_fonte:
+            fonte = st.text_input("Fonte que resolve a dúvida (obrigatória)", placeholder="Ex.: e-mail de confirmação do fornecedor")
+        conferiu = st.checkbox("Conferi este valor no PDF ao lado") if precisa_conferir else False
+        nota = st.text_input("Observação (opcional)")
+        b = st.columns([1.3, 1.1, 1.1, 1.7])
+        confirmar = b[0].form_submit_button("Confirmar", type="primary", width="stretch")
+        corrigir = b[1].form_submit_button("Corrigir", width="stretch")
+        rejeitar = b[2].form_submit_button("Rejeitar", width="stretch")
+        depois = b[3].form_submit_button("Conferir depois", width="stretch")
+    if confirmar:
+        _decidir(sessao, "aprovar", id_registro, nota.strip() or _MOTIVO_PADRAO_CONFIRMAR, "Item confirmado.", fonte=fonte, conferiu_evidencia=conferiu)
+    elif rejeitar:
+        _decidir(sessao, "rejeitar", id_registro, nota.strip() or _MOTIVO_PADRAO_REJEITAR, "Item rejeitado.", fonte=fonte)
+    elif corrigir:
+        st.session_state["corrigindo"] = id_registro
+        st.rerun()
+    elif depois:
+        adiados = [i for i in st.session_state.get("adiados", []) if i != id_registro] + [id_registro]
+        st.session_state["adiados"] = adiados
+        st.session_state.pop("registro_atual", None)
+        st.session_state["aviso"] = "Item deixado para depois: ele volta no fim da fila."
+        st.rerun()
+
+
+def _formulario_de_correcao(sessao: sv.Sessao, det: dict) -> None:
+    r = det["registro"]
+    id_registro = r["id_registro"]
+    with st.form(f"corrigir_{id_registro}", clear_on_submit=False):
+        st.markdown("**Corrigir este item**")
+        st.caption("Mude só o que está errado. O motivo e a fonte ficam registrados no histórico, junto com o valor original lido pela IA.")
+        preco = st.text_input("Preço correto", value="" if r["preco"] is None else str(r["preco"]).replace(".", ","), help="Use vírgula nos centavos. Ex.: 1.234,50")
+        c1, c2 = st.columns(2)
+        produto = c1.text_input("Produto", value=r["produto"])
+        variacao = c2.text_input("Variação", value=r["variacao"])
+        with st.expander("Mais campos"):
+            tipos = [t.value for t in TipoPreco]
+            tipo = st.selectbox("Tipo de preço", tipos, index=tipos.index(r["tipo_preco"]), format_func=lambda t: ROTULO_TIPO_PRECO[t])
+            codigo = st.text_input("Código", value=r["codigo"] or "")
+        porque = st.text_input("Por que está corrigindo? (obrigatório)")
+        fonte = st.text_input("De onde vem a informação correta? (obrigatório)", placeholder="Ex.: página 3 do PDF, e-mail do fornecedor")
+        b1, b2 = st.columns([1.5, 1])
+        salvar = b1.form_submit_button("Salvar correção", type="primary", width="stretch")
+        cancelar = b2.form_submit_button("Cancelar", width="stretch")
+    if cancelar:
+        st.session_state.pop("corrigindo", None)
+        st.rerun()
+    if salvar:
+        novos: dict = {}
+        try:
+            if tipo != r["tipo_preco"]:
+                novos["tipo_preco"] = tipo
+            if preco.strip() and preco.strip() != str(r["preco"] or "").replace(".", ","):
+                novos["preco"] = _ler_preco(preco)
+        except InvalidOperation:
+            st.error("Não entendemos esse preço. Use números, com vírgula nos centavos. Ex.: 1.234,50")
+            return
+        for campo, novo, atual in (("produto", produto, r["produto"]), ("variacao", variacao, r["variacao"]), ("codigo", codigo, r["codigo"] or "")):
+            if novo.strip() != atual:
+                novos[campo] = novo.strip()
+        assert set(novos) <= CAMPOS_EDITAVEIS
+        if not novos:
+            st.warning("Nada foi alterado. Mude algum campo ou cancele.")
+            return
+        _decidir(
+            sessao, "editar", id_registro, porque, "Correção salva. Confira o item corrigido e confirme.",
+            fonte=fonte, alteracoes=novos, manter_em_tela=True,
+        )
+
+
+def _reabrir(sessao: sv.Sessao, det: dict) -> None:
+    id_registro = det["registro"]["id_registro"]
+    html(aviso(f"Este item está <b>{det['status_rotulo'].lower()}</b>. Para alterar a decisão, reabra com uma justificativa.", ja_seguro=True))
+    with st.form(f"reabrir_{id_registro}", clear_on_submit=False):
+        porque = st.text_input("Justificativa para reabrir")
+        if st.form_submit_button("Reabrir item"):
+            _decidir(sessao, "reabrir", id_registro, porque, "Item reaberto.")
+
+
+def _detalhes_tecnicos_do_item(det: dict) -> None:
+    with st.expander("Detalhes técnicos deste item"):
+        r = det["registro"]
+        html(pares(det["campos"]))
+        st.markdown("**Alertas**")
+        exigem = set(det["alertas_que_exigem_fonte"])
+        if not det["alertas"]:
+            st.caption("Nenhum alerta.")
+        for a in det["alertas"]:
+            html(bloco_de_alerta(a["codigo"], ROTULO_SEVERIDADE[a["severidade"]], TOM_SEVERIDADE[a["severidade"]], a["motivo"], a["codigo"] in exigem))
+        st.markdown("**Evidências e sua verificação**")
+        if not det["evidencias"]:
+            st.caption("Sem evidência registrada.")
+        for e in det["evidencias"]:
+            html(
+                f'{chip(e["papel"], "neutro")} {chip("página " + str(e["pagina"]), "neutro")} '
+                f'{chip(ROTULO_VERIFICACAO[e["verificacao"]], TOM_VERIFICACAO[e["verificacao"]])}'
+            )
+            html(trecho(e["trecho"]))
+            if e["detalhe"]:
+                st.caption(e["detalhe"])
+        st.markdown("**Vigências**")
+        html(pares(det["vigencias"]))
+        if det["periodos"]:
+            st.dataframe(det["periodos"], hide_index=True, width="stretch")
+        if r["classificacao_da_variacao"]:
+            st.markdown("**Tipo dos atributos da variação**")
+            st.dataframe(
+                [{"campo": c["campo"], "valor": c["valor"], "tipo": c["tipo"], "base": c["base"], "ambígua": "sim" if c["ambigua"] else "não", "observação": c["observacao"] or ""} for c in r["classificacao_da_variacao"]],
+                hide_index=True, width="stretch",
+            )
+        if det["condicoes_relacionadas"]:
+            st.markdown("**Condições comerciais relacionadas**")
+            for c in det["condicoes_relacionadas"]:
+                st.caption(f"{c['tipo']} · {c['situacao']} · página {', '.join(map(str, c['paginas']))}")
+                html(trecho(c["texto_original"]))
+        if det["historico_de_revisao"]:
+            st.markdown("**Histórico de revisão**")
+            for ev in det["historico_de_revisao"]:
+                st.markdown(
+                    f"- **{ev['acao']}** por {ev['responsavel']} em {ev['data'][:16].replace('T', ' ')} UTC — {ev['motivo']}"
+                    + (f" _(fonte: {ev['fonte']})_" if ev.get("fonte") else "")
+                )
+        st.markdown("**Texto da camada de texto do PDF (páginas de origem)**")
         for pagina, texto in det["paginas_de_origem"].items():
             st.caption(f"Página {pagina}")
             html(trecho(texto))
 
 
-def _bloco_de_dados(det: dict, *, completo: bool = True) -> None:
-    """Cabeçalho do registro (estado e preços); com `completo`, também campos e vigências."""
-    r = det["registro"]
-    html(" ".join([
-        chip(det["status_rotulo"], TOM_STATUS[r["status_validacao"]]),
-        chip(ROTULO_TIPO_PRECO.get(r["tipo_preco"], r["tipo_preco"]), "neutro"),
-        *( [chip("exige fonte para aprovar", "critico")] if det["exige_fonte_para_aprovar"] else [] ),
-    ]))
-    st.write("")
-    m = st.columns(3)
-    for coluna, rotulo in zip(m, ("Preço impresso", "Preço original", "Preço reconciliado")):
-        coluna.markdown(cartao(rotulo, det["campos"][rotulo], pequeno=True), unsafe_allow_html=True)
-    if completo:
-        _campos_e_vigencias(det)
-
-
-def _campos_e_vigencias(det: dict) -> None:
-    r = det["registro"]
-    html(pares(det["campos"]))
-    st.subheader("Vigências")
-    html(pares(det["vigencias"]))
-    if det["periodos"]:
-        with st.expander("Períodos de preço"):
-            st.dataframe(det["periodos"], hide_index=True, width="stretch")
-    if r["classificacao_da_variacao"]:
-        with st.expander("Tipo dos atributos da variação"):
-            st.dataframe(
-                [{"campo": c["campo"], "valor": c["valor"], "tipo": c["tipo"], "base": c["base"], "ambígua": "sim" if c["ambigua"] else "não", "observação": c["observacao"] or ""} for c in r["classificacao_da_variacao"]],
-                hide_index=True, width="stretch",
-            )
-    if r["marcas_de_nota"]:
-        with st.expander("Marcas de nota impressas no atributo"):
-            st.dataframe(r["marcas_de_nota"], hide_index=True, width="stretch")
-
-
-def _bloco_de_alertas_e_evidencias(det: dict) -> None:
-    st.subheader("Alertas")
-    if not det["alertas"]:
-        st.caption("Nenhum alerta neste registro.")
-    exigem = set(det["alertas_que_exigem_fonte"])
-    for a in det["alertas"]:
-        html(bloco_de_alerta(a["codigo"], ROTULO_SEVERIDADE[a["severidade"]], TOM_SEVERIDADE[a["severidade"]], a["motivo"], a["codigo"] in exigem))
-    st.subheader("Evidência indicada pela IA e sua verificação")
-    if not det["evidencias"]:
-        st.caption("Sem evidência registrada.")
-    for e in det["evidencias"]:
-        html(
-            f'{chip(e["papel"], "neutro")} {chip("página " + str(e["pagina"]), "neutro")} '
-            f'{chip(ROTULO_VERIFICACAO[e["verificacao"]], TOM_VERIFICACAO[e["verificacao"]])}'
-        )
-        html(trecho(e["trecho"]))
-        if e["detalhe"]:
-            st.caption(e["detalhe"])
-    if det["condicoes_relacionadas"]:
-        st.subheader("Condições comerciais relacionadas")
-        for c in det["condicoes_relacionadas"]:
-            with st.expander(f"{c['tipo']} · {c['situacao']} · página {', '.join(map(str, c['paginas']))}"):
-                html(trecho(c["texto_original"]))
-                if c.get("motivo_situacao"):
-                    st.caption(c["motivo_situacao"])
-    if det["historico_de_revisao"]:
-        st.subheader("Histórico de revisão")
-        for ev in det["historico_de_revisao"]:
-            st.markdown(
-                f"- **{ev['acao']}** por {ev['responsavel']} em {ev['data'][:16].replace('T', ' ')} UTC — {ev['motivo']}"
-                + (f" _(fonte: {ev['fonte']})_" if ev.get("fonte") else "")
-            )
-
-
-def _formulario_de_decisao(sessao: sv.Sessao, det: dict) -> None:
-    id_registro = det["registro"]["id_registro"]
-    responsavel = st.session_state.get("responsavel", "")
-    st.subheader("Decisão")
-    if not responsavel.strip():
-        st.warning("Informe o responsável na barra lateral para decidir.")
-    if det["decidido"]:
-        st.info(f"Registro {det['status_rotulo'].lower()}. Para alterar, reabra com justificativa.")
-        with st.form(f"reabrir_{id_registro}", clear_on_submit=False):
-            motivo = st.text_area("Justificativa da reabertura")
-            if st.form_submit_button("Reabrir registro"):
-                _decidir_e_recarregar(sessao, "reabrir", id_registro, responsavel, motivo)
-        return
-    precisa_fonte = det["exige_fonte_para_aprovar"]
-    precisa_conferir = det["tem_evidencia_de_valor"] and not det["evidencia_de_valor_comprovada"]
-    with st.form(f"decidir_{id_registro}", clear_on_submit=False):
-        motivo = st.text_area("Justificativa (obrigatória)", help="Fica gravada na trilha de auditoria.")
-        fonte = st.text_input(
-            "Fonte que resolve o alerta (obrigatória para este registro)" if precisa_fonte else "Fonte (opcional)",
-            help="Por exemplo: confirmação do fornecedor, e-mail, documento.",
-        )
-        conferiu = False
-        if precisa_conferir:
-            conferiu = st.checkbox("Conferi a evidência de valor na página do PDF", help="A evidência ainda não foi verificada automaticamente.")
-        b1, b2 = st.columns(2)
-        aprovar = b1.form_submit_button("Aprovar", type="primary", width="stretch")
-        rejeitar = b2.form_submit_button("Rejeitar", width="stretch")
-    if aprovar:
-        _decidir_e_recarregar(sessao, "aprovar", id_registro, responsavel, motivo, fonte=fonte, conferiu_evidencia=conferiu)
-    if rejeitar:
-        _decidir_e_recarregar(sessao, "rejeitar", id_registro, responsavel, motivo, fonte=fonte)
-    _formulario_de_edicao(sessao, det, responsavel)
-
-
-def _formulario_de_edicao(sessao: sv.Sessao, det: dict, responsavel: str) -> None:
-    r = det["registro"]
-    id_registro = r["id_registro"]
-    with st.expander("Editar campos (exige fonte; o registro volta a pendente)"):
-        with st.form(f"editar_{id_registro}", clear_on_submit=False):
-            tipos = [t.value for t in TipoPreco]
-            tipo = st.selectbox("Tipo de preço", tipos, index=tipos.index(r["tipo_preco"]), format_func=lambda t: ROTULO_TIPO_PRECO[t])
-            preco = st.text_input("Preço (ex.: 1234.50)", value="" if r["preco"] is None else str(r["preco"]))
-            produto = st.text_input("Produto", value=r["produto"])
-            variacao = st.text_input("Variação", value=r["variacao"])
-            codigo = st.text_input("Código", value=r["codigo"] or "")
-            motivo = st.text_area("Justificativa da edição (obrigatória)")
-            fonte = st.text_input("Fonte da informação corrigida (obrigatória)")
-            if st.form_submit_button("Salvar edição"):
-                novos: dict = {}
-                try:
-                    if tipo != r["tipo_preco"]:
-                        novos["tipo_preco"] = tipo
-                    if preco.strip() != ("" if r["preco"] is None else str(r["preco"])) and preco.strip():
-                        novos["preco"] = Decimal(preco.strip().replace(",", "."))
-                except InvalidOperation:
-                    st.error("Preço inválido: use números, por exemplo 1234.50.")
-                    return
-                for campo, novo, atual in (("produto", produto, r["produto"]), ("variacao", variacao, r["variacao"]), ("codigo", codigo, r["codigo"] or "")):
-                    if novo.strip() != atual:
-                        novos[campo] = novo.strip()
-                assert set(novos) <= CAMPOS_EDITAVEIS
-                _decidir_e_recarregar(sessao, "editar", id_registro, responsavel, motivo, fonte=fonte, alteracoes=novos or None)
-    with st.expander("Acrescentar evidência de valor conferida por mim"):
-        with st.form(f"evidencia_{id_registro}", clear_on_submit=False):
-            pagina = st.selectbox("Página", det["paginas"])
-            texto = st.text_input("Trecho conferido no PDF (opcional: sem trecho, confirma as evidências existentes)")
-            motivo = st.text_area("Justificativa")
-            if st.form_submit_button("Confirmar evidência"):
-                _decidir_e_recarregar(sessao, "confirmar_evidencia", id_registro, responsavel, motivo, pagina=pagina if texto.strip() else None, trecho=texto)
-
-
-def _decidir_e_recarregar(sessao: sv.Sessao, acao: str, id_registro: str, responsavel: str, motivo: str, **extra) -> None:
-    nova = _executar(lambda: sv.decidir(sessao, acao, id_registro, responsavel, motivo, **extra))
-    if nova is not None:
-        _atualizar_sessao(nova)
-        st.session_state["aviso"] = f"Decisão “{acao.replace('_', ' ')}” gravada em decisoes.jsonl."
-        st.rerun()
-
-
-def _escolher_registro(sessao: sv.Sessao, modo: str) -> str | None:
-    lote = sessao.lote
-    if modo == "Pendentes":
-        linhas = sv.fila_de_conferencia(lote)
-    else:
-        linhas = [
-            {"id": l["id"], "código": l["código"], "produto": l["produto"], "variação": l["variação"], "página": l["página"],
-             "status": l["status"], "severidade": l["severidade"], "alertas": l["alertas"], "exige_fonte": False}
-            for l in sv.linhas_consolidadas(lote)
-            if modo == "Todos" or l["status_valor"] in ("aprovado", "rejeitado")
-        ]
-    if not linhas:
-        st.success("Nenhum registro nesta visão." if modo != "Pendentes" else "Nenhum registro pendente de decisão.")
-        return None
-    vista = [{**{k: v for k, v in l.items() if k not in ("id", "exige_fonte")}, "severidade": ROTULO_SEVERIDADE.get(l["severidade"], "—")} for l in linhas]
-    st.caption(f"{len(linhas)} registro(s). Clique em uma linha para abrir.")
-    evento = st.dataframe(vista, hide_index=True, width="stretch", height=min(38 * len(vista) + 40, 260), on_select="rerun", selection_mode="single-row", key=f"fila_{modo}")
-    ids = [l["id"] for l in linhas]
-    if evento.selection.rows:
-        st.session_state["registro_atual"] = ids[evento.selection.rows[0]]
-    atual = st.session_state.get("registro_atual")
-    return atual if atual in ids else ids[0]
-
-
-def tela_conferencia() -> None:
-    st.title("Conferência")
-    sessao = _exigir_sessao()
-    if sessao is None:
-        return
-    _lead("Compare o PDF original, os dados estruturados e a evidência. Nada é aprovado por máquina: a decisão é da pessoa identificada.")
-    _faixa_da_origem(sessao)
-    if aviso := st.session_state.pop("aviso", None):
-        st.success(aviso)
-    modo = st.segmented_control("Visão", ["Pendentes", "Decididos", "Todos"], default="Pendentes", key="modo_fila") or "Pendentes"
-    id_registro = _escolher_registro(sessao, modo)
-    if id_registro is None:
-        return
+def _item_em_conferencia(sessao: sv.Sessao, id_registro: str) -> None:
     det = sv.detalhe(sessao, id_registro)
-    st.divider()
-    st.markdown(f"### {det['campos']['Código']} · {det['campos']['Produto']} · {det['campos']['Variação']}")
     esquerda, direita = st.columns([1, 1], gap="large")
     with esquerda:
-        _bloco_de_dados(det, completo=False)
-        _bloco_de_alertas_e_evidencias(det)
-        _formulario_de_decisao(sessao, det)
-        st.subheader("Dados estruturados")
-        _campos_e_vigencias(det)
+        _cartao_do_item(det, id_registro in st.session_state.get("adiados", []))
+        motivos, extras = _motivos_do_item(det)
+        tem_fonte_faltando = det["exige_fonte_para_aprovar"]
+        if (motivos or tem_fonte_faltando) and not det["decidido"]:
+            html('<div class="pf-rotulo-secao">O que foi sinalizado</div>')
+        for m in motivos:
+            html(motivo(m.titulo, m.detalhe, sugestao=m.sugestao))
+        if tem_fonte_faltando:
+            html(motivo("Falta a fonte para confirmar", linguagem.EXIGE_FONTE, exige_fonte=True, sugestao=linguagem.SUGESTAO_DA_FONTE))
+        if extras:
+            st.caption(f"Há mais {extras} aviso(s). Veja nos detalhes técnicos.")
+        if not motivos and not det["decidido"]:
+            st.caption("Nenhuma dúvida automática. Confira o preço no PDF e confirme.")
+        if not _responsavel().strip() and not det["decidido"]:
+            st.caption("Informe o seu nome acima para registrar a decisão.")
+        if det["decidido"]:
+            _reabrir(sessao, det)
+        else:
+            if st.session_state.get("corrigindo") == id_registro:
+                _formulario_de_correcao(sessao, det)
+            else:
+                _formulario_de_decisao(sessao, det)
+                _grupo_seguro(sessao, id_registro)
+        _detalhes_tecnicos_do_item(det)
     with direita:
         html('<span class="pf-pdf-marker"></span>')
         _painel_do_pdf(sessao, det)
 
 
-# ------------------------------------------------------------- 4 · Conferência agrupada
-
-
-def tela_agrupada() -> None:
-    st.title("Conferência agrupada")
-    sessao = _exigir_sessao()
-    if sessao is None:
+def _pendencias_concluidas(sessao: sv.Sessao, resumo: sv.ResumoDaConferencia) -> None:
+    ids = sv.consistentes_para_aprovar(sessao.lote)
+    if ids:
+        html(aviso(f"Nenhum item precisa de atenção. <b>{len(ids)} itens estão sem inconsistências</b>, mas só contam como aprovados depois da sua confirmação, e a planilha completa só existe com todos aprovados.", "atencao", ja_seguro=True))
+        st.dataframe(_tabela_de_itens(sessao, list(ids)), hide_index=True, width="stretch")
+        with st.form("aprovar_consistentes", clear_on_submit=False):
+            conferiu = st.checkbox(f"Conferi os {len(ids)} itens listados")
+            nota = st.text_input("Observação (opcional)")
+            if st.form_submit_button(f"Confirmar os {len(ids)} itens", type="primary"):
+                resultado = _executar(lambda: sv.aprovar_consistentes(sessao, ids, _responsavel(), nota, conferiu_todos=conferiu))
+                if resultado is not None:
+                    _atualizar_sessao(resultado[0])
+                    st.session_state["aviso"] = f"{len(resultado[1])} itens confirmados, um a um, com o seu nome."
+                    st.rerun()
         return
-    _faixa_da_origem(sessao)
-    _lead(
-        "Agrupa só a <b>ambiguidade de tipo do atributo</b> (o documento não diz se o valor é acabamento, tecido, cor…) quando os "
-        "registros têm, comprovadamente, o mesmo contexto: mesmo documento, mesmas páginas e o mesmo campo, tipo, base e observação."
-    )
-    html(faixa(
-        "<b>O que nunca entra em grupo:</b> registros com anomalia de preço, divergência comercial, alerta crítico, qualquer outro alerta de atenção ou evidência ainda "
-        "não verificada. Eles continuam na conferência individual. Cada registro do grupo recebe uma decisão <b>individual</b>, com o seu nome e a marca do grupo na justificativa.",
-        "info", ja_seguro=True))
-    if aviso := st.session_state.pop("aviso", None):
-        st.success(aviso)
-    grupos = sv.grupos_de_classificacao(sessao.lote)
-    if not grupos:
-        st.info("Nenhum grupo elegível (é preciso haver ao menos dois registros com o mesmo contexto e sem outros alertas).")
+    html(aviso("Todas as pendências foram resolvidas. Você já pode exportar a planilha.", "ok"))
+    st.button("Continuar para exportar", type="primary", on_click=_ir_para_etapa, args=(2,), key="continuar_exportar")
+
+
+def _vista_pendencias(sessao: sv.Sessao, resumo: sv.ResumoDaConferencia) -> None:
+    lote = sessao.lote
+    escolhido = st.session_state.get("registro_atual")
+    existentes = {r.id_registro for r in lote.registros}
+    fila = sv.fila_com_adiados(lote, tuple(st.session_state.get("adiados", [])))
+    if escolhido in existentes:
+        atual = escolhido
+        st.button("← Voltar para a fila de pendências", key="voltar_fila", on_click=lambda: st.session_state.pop("registro_atual", None))
+    elif fila:
+        atual = fila[0]["id"]
+    else:
+        _pendencias_concluidas(sessao, resumo)
         return
-    responsavel = st.session_state.get("responsavel", "")
-    for g in grupos:
-        campos = ", ".join(sorted({a[0] for a in g.atributos}))
-        with st.container(border=True):
-            st.markdown(f"**{len(g.elegiveis)} registros · atributo em dúvida: `{campos}` · páginas {', '.join(map(str, g.paginas))}**")
-            for _campo, _tipo, _base, obs in g.atributos:
-                st.caption(obs)
-            st.dataframe(sv.membros_do_grupo(sessao.lote, g), hide_index=True, width="stretch")
-            if g.excluidos:
-                with st.expander(f"{len(g.excluidos)} registro(s) do mesmo contexto ficam na revisão individual"):
-                    st.dataframe(sv.membros_do_grupo(sessao.lote, g, excluidos=True), hide_index=True, width="stretch")
-            with st.form(f"grupo_{g.id_grupo}", clear_on_submit=False):
-                conferiu = st.checkbox(f"Conferi os {len(g.elegiveis)} registros listados e o tipo do atributo")
-                motivo = st.text_area("Justificativa da decisão em grupo (obrigatória)")
-                if st.form_submit_button(f"Aprovar os {len(g.elegiveis)} registros", type="primary"):
-                    resultado = _executar(lambda: sv.decidir_em_grupo(sessao, g.id_grupo, g.elegiveis, responsavel, motivo, conferiu_todos=conferiu))
-                    if resultado is not None:
-                        _atualizar_sessao(resultado[0])
-                        st.session_state["aviso"] = f"{len(resultado[1])} registros aprovados, um a um, com a marca do grupo {g.id_grupo}."
-                        st.rerun()
-
-
-# ------------------------------------------------------------ 5 · Tabela consolidada
-
-_COLUNAS_VISIVEIS = (
-    "id", "código", "produto", "variação", "página", "preço impresso", "preço original", "preço reconciliado",
-    "tipo de preço", "status", "alertas", "vigência da tabela", "vigência do preço", "vigência da promoção",
-    "vigência da variação", "descontinuação", "vigente em", "evidência", "configuração", "medidas (cm)",
-    "acabamento", "grade/tecido", "decisão",
-)  # fmt: skip
-
-
-def tela_tabela() -> None:
-    st.title("Tabela consolidada")
-    sessao = _exigir_sessao()
-    if sessao is None:
-        return
-    _lead("Todos os registros do lote, inclusive indisponíveis, sob consulta e pendentes. Preço ausente aparece como o tipo (nunca como zero).")
-    data = st.date_input("Vigente em", value=sessao.lote.data_referencia, format="DD/MM/YYYY", key="data_tabela", help="Só muda a coluna “vigente em”; as demais vigências são as do documento.")
-    todas = sv.linhas_consolidadas(sessao.lote, data)
-    f1, f2 = st.columns([2, 1])
-    busca = f1.text_input("Buscar", placeholder="código, produto, variação, acabamento, alerta…", key="busca_tabela")
-    vigentes = f2.segmented_control("Vigente na data", ["todos", "sim", "nao"], default="todos", format_func=lambda v: {"todos": "Todos", "sim": "Sim", "nao": "Não"}[v], key="vig_tabela") or "todos"
-    g1, g2, g3, g4, g5 = st.columns(5)
-    status = g1.multiselect("Status", list(ROTULO_STATUS), format_func=ROTULO_STATUS.get, key="f_status")
-    tipos = g2.multiselect("Tipo de preço", sorted({l["tipo de preço"] for l in todas}), key="f_tipos")
-    sever = g3.multiselect("Pior alerta", list(ROTULO_SEVERIDADE), format_func=ROTULO_SEVERIDADE.get, key="f_sever")
-    codigos = g4.multiselect("Código de alerta", sorted({c for l in todas for c in l["alertas"].split(", ") if c}), key="f_codigos")
-    paginas = g5.multiselect("Página", sorted({int(p) for l in todas for p in l["página"].split(", ")}), key="f_paginas")
-    linhas = sv.filtrar(todas, busca=busca, status=tuple(status), tipos=tuple(tipos), severidades=tuple(sever), codigos=tuple(codigos), paginas=tuple(paginas), vigentes=vigentes)
-    st.caption(f"{len(linhas)} de {len(todas)} registros.")
-    vista = [{k: l[k] for k in _COLUNAS_VISIVEIS} for l in linhas]
-    evento = st.dataframe(vista, hide_index=True, width="stretch", height=480, on_select="rerun", selection_mode="single-row", key="tabela_consolidada")
-    if evento.selection.rows:
-        id_registro = linhas[evento.selection.rows[0]]["id"]
-        det = sv.detalhe(sessao, id_registro)
+    _item_em_conferencia(sessao, atual)
+    if fila:
         st.divider()
-        st.markdown(f"### Detalhes · {det['campos']['Código']} · {det['campos']['Produto']} · {det['campos']['Variação']}")
-        c1, c2 = st.columns(2, gap="large")
-        with c1:
-            _bloco_de_dados(det)
-        with c2:
-            _bloco_de_alertas_e_evidencias(det)
-        st.button("Abrir na conferência", on_click=_ir_para, args=(TELAS[2], id_registro), key="ir_conferencia")
+        st.button(
+            "Ir para exportar" if not resumo.atencao else "Exportar mesmo com pendências",
+            type="primary" if not resumo.atencao else "secondary", on_click=_ir_para_etapa, args=(2,), key="ir_exportar",
+        )
 
 
-# ------------------------------------------------------------------------ 6 · Exportação
+def _abrir_item_da_tabela(id_registro: str) -> None:
+    st.session_state["registro_atual"] = id_registro
+    st.session_state["visao_destino"] = VISOES[0]
 
 
-def _baixar(rotulo: str, caminho: Path, chave: str) -> None:
+def _vista_todos(sessao: sv.Sessao) -> None:
+    linhas = sv.produtos_da_tabela(sessao.lote)
+    f1, f2 = st.columns([2, 1])
+    busca = f1.text_input("Buscar produto, variação ou preço", key="busca_produto", placeholder="Ex.: estante, carvalho, 5.250")
+    situacao = f2.selectbox("Situação", ["Todas", *linguagem.SITUACAO.values()], key="filtro_situacao")
+    termos = sv.normalizar(busca).split()
+    filtradas = [
+        l for l in linhas
+        if (situacao == "Todas" or linguagem.SITUACAO[l["situacao_valor"]] == situacao)
+        and all(t in sv.normalizar(f"{l['Produto']} {l['Variação']} {l['Preço']}") for t in termos)
+    ]
+    st.caption(f"{len(filtradas)} de {len(linhas)} produtos. Clique em uma linha para abrir o item.")
+    vista = [{**{k: l[k] for k in ("Produto", "Variação", "Preço", "Página")}, "Situação": linguagem.SITUACAO[l["situacao_valor"]]} for l in filtradas]
+    evento = st.dataframe(vista, hide_index=True, width="stretch", height=min(38 * max(len(vista), 1) + 40, 460), on_select="rerun", selection_mode="single-row", key="tabela_de_produtos")
+    if evento.selection.rows:
+        _abrir_item_da_tabela(filtradas[evento.selection.rows[0]]["id"])
+        st.rerun()
+
+
+def etapa_conferir(raiz: Path) -> None:
+    sessao = _sessao()
+    lote = sessao.lote
+    resumo = sv.resumo_da_conferencia(lote)
+    st.title("Confira os itens")
+    html(chip(lote.documento.nome_arquivo, "info"))
+    st.write("")
+    _numeros_da_conferencia(resumo)
+    st.write("")
+    if not resumo.lote_completo:
+        html(aviso("Algumas páginas não foram lidas. O lote não pode ser aprovado nem publicado até que todas sejam processadas.", "critico"))
+    if sessao.orfas:
+        html(aviso(f"{len(sessao.orfas)} decisão(ões) salva(s) não puderam ser reaplicadas porque o item mudou.", "atencao"))
+    nome, progresso = st.columns([1, 2], gap="large")
+    with nome:
+        _campo_de_nome()
+    with progresso:
+        st.write("")
+        _progresso(resumo)
+    if aviso_texto := st.session_state.pop("aviso", None):
+        extra = " Planilha final atualizada." if st.session_state.pop("planilha_atualizada", False) else ""
+        st.success(aviso_texto + extra)
+    _planilha_em_andamento(sessao, resumo)
+    visao = st.segmented_control("Visão", list(VISOES), default=VISOES[0], key="visao", label_visibility="collapsed") or VISOES[0]
+    if visao == VISOES[0]:
+        _vista_pendencias(sessao, resumo)
+    else:
+        _vista_todos(sessao)
+    st.divider()
+    st.button("← Importar outro documento", on_click=_recomecar, key="voltar_importar")
+
+
+# ------------------------------------------------------------------------- 3 · Exportar
+
+
+def _baixar(rotulo: str, caminho: Path, chave: str, *, primario: bool = True) -> None:
     st.download_button(
-        rotulo, caminho.read_bytes(), file_name=caminho.name, key=chave,
+        rotulo, caminho.read_bytes(), file_name=caminho.name, key=chave, type="primary" if primario else "secondary",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
 
 
-def tela_exportacao() -> None:
-    st.title("Exportação")
-    sessao = _exigir_sessao()
-    if sessao is None:
-        return
-    _faixa_da_origem(sessao)
-    if aviso := st.session_state.pop("aviso", None):
-        st.success(aviso)
+def _planilha_aprovada(sessao: sv.Sessao):
+    """Publicação (aprovados e aplicáveis na data), gerada uma vez por estado do lote e data."""
+    cache = st.session_state.setdefault("exportacao", {})
+    data = st.session_state.get("data_publicacao") or sv.data_sugerida_de_publicacao(sessao.lote, date.today())
+    # A chave inclui o estado das decisões: a planilha nunca descreve um lote que já mudou.
+    estado = (tuple(len(r.revisao) for r in sessao.lote.registros), sessao.lote.aprovacao is not None)
+    chave = ("publicacao", data, estado)
+    if chave not in cache:
+        try:
+            cache[chave] = (sv.gerar_publicacao(sessao, data), None)
+        except ErroPublicacao as erro:
+            cache[chave] = (None, str(erro))
+    return cache[chave]
+
+
+def _painel_tecnico(sessao: sv.Sessao) -> None:
     i = sv.indicadores(sessao)
-    c1, c2 = st.columns(2, gap="large")
-    with c1:
-        st.subheader("Planilha de conferência")
-        _lead("Todos os registros, com alertas, evidências e vigências. Serve para conferir: <b>nunca</b> é publicada.")
-        if st.button("Gerar planilha de conferência", key="gerar_conf"):
-            caminho = _executar(lambda: sv.gerar_conferencia(sessao))
-            if caminho is not None:
-                st.session_state.setdefault("exportacao", {})["conferencia"] = caminho
-        caminho = st.session_state.get("exportacao", {}).get("conferencia")
-        if caminho:
-            _baixar("Baixar planilha de conferência", caminho, "baixar_conf")
-    with c2:
-        st.subheader("Publicação (aprovados na data)")
-        _lead("Só registros <b>aprovados por pessoa</b> e aplicáveis na data escolhida, pelas regras de vigência do pipeline.")
-        if i.lote_aprovado:
-            ap = sessao.lote.aprovacao
-            html(faixa(f"Lote aprovado por <b>{ap.responsavel}</b> em {formatar_data_hora(ap.data)}.", "oliva", ja_seguro=True))
+    with st.expander("Detalhes técnicos e auditoria"):
+        st.markdown("**Documento**")
+        html(pares(sv.identificacao(sessao)))
+        html(faixa(sv.ROTULO_ORIGEM[sessao.origem], "info"))
+        st.markdown("**Alertas**")
+        if i.alertas_por_categoria:
+            st.dataframe(
+                [{"Categoria": cat, **{ROTULO_SEVERIDADE[k]: v for k, v in sev.items()}, "Total": sum(sev.values())} for cat, sev in i.alertas_por_categoria.items()],
+                hide_index=True, width="stretch",
+            )
+            st.dataframe(
+                [{"Código": c, "Severidade": ROTULO_SEVERIDADE[s], "Categoria": cat, "Ocorrências": n} for c, s, cat, n in i.alertas_por_codigo],
+                hide_index=True, width="stretch",
+            )
         else:
-            html(faixa(f"Lote <b>não aprovado por inteiro</b> ({i.aguardando_decisao} registro(s) sem decisão). A publicação sairá marcada <b>PARCIAL</b>: não representa a tabela completa do fornecedor.", "atencao", ja_seguro=True))
-        sugerida = sv.data_sugerida_de_publicacao(sessao.lote, date.today())
-        data = st.date_input("Data da publicação", value=sugerida, format="DD/MM/YYYY", key="data_publicacao")
-        if st.button("Pré-visualizar", key="btn_previa"):
-            st.session_state["previa_de_publicacao"] = _executar(lambda: sv.previa_de_publicacao(sessao, data))
-        previa = st.session_state.get("previa_de_publicacao")
-        if previa is not None:
-            html(chip("PUBLICAÇÃO INTEGRAL" if previa.integral else "PUBLICAÇÃO PARCIAL", "ok" if previa.integral else "atencao"))
-            st.write(f"{previa.incluidos} registro(s) incluído(s); {len(previa.excluidos)} fora da publicação.")
-            if previa.excluidos:
-                with st.expander("Motivo da exclusão de cada registro"):
-                    st.dataframe([{"id": a, "motivo": b} for a, b in previa.excluidos], hide_index=True, width="stretch")
-        if st.button("Gerar planilha de publicação", type="primary", key="gerar_pub"):
-            resultado = _executar(lambda: sv.gerar_publicacao(sessao, data))
+            st.caption("Nenhum alerta neste lote.")
+        st.markdown("**Evidências**")
+        st.dataframe(
+            [{"Origem da evidência": ROTULO_VERIFICACAO.get(k, k), "Evidências": n} for k, n in sorted(i.evidencias_por_estado.items())],
+            hide_index=True, width="stretch",
+        )
+        st.caption(
+            f"{i.registros_com_valor_verificado} de {i.registros} registros ({formatar_percentual(i.registros_com_valor_verificado, i.registros)}) "
+            "têm o valor verificado. Só “verificada automaticamente” e “confirmada por pessoa” contam como verificação."
+        )
+        st.markdown("**Execução da leitura**")
+        origem_medida = "desta execução" if sessao.origem is sv.Origem.AO_VIVO else "da execução original"
+        d = st.columns(4)
+        d[0].markdown(cartao("Custo de processamento", formatar_usd(i.custo_usd), origem_medida), unsafe_allow_html=True)
+        d[1].markdown(cartao("Latência da IA (soma)", formatar_segundos(i.latencia_ia_s), f"{i.chamadas if i.chamadas is not None else 'n/d'} chamada(s)"), unsafe_allow_html=True)
+        d[2].markdown(cartao("Tempo local", formatar_segundos(i.tempo_local_s), "conversão, regras e validação"), unsafe_allow_html=True)
+        d[3].markdown(cartao("Tokens (entrada / saída)", f"{i.tokens_entrada if i.tokens_entrada is not None else 'não medido'} / {i.tokens_saida if i.tokens_saida is not None else 'não medido'}", i.modelo or "modelo não registrado"), unsafe_allow_html=True)
+        st.caption("Tempo de trabalho humano: não medido nesta tela.")
+
+
+def _numeros_e_texto_da_exportacao(sessao: sv.Sessao, resumo: sv.ResumoDaConferencia, resultado) -> tuple[str, str]:
+    """Selo e frase do cartão violeta. Tudo o que vem do documento é escapado."""
+    lote = sessao.lote
+    sem_decisao = resumo.aguardando_decisao
+    if resultado is None:
+        selo = chip("Sem planilha aprovada", "critico")
+    elif resultado.integral:
+        selo = chip("PUBLICAÇÃO INTEGRAL", "ok")
+    else:
+        selo = chip("PUBLICAÇÃO PARCIAL", "atencao")
+    if not resumo.lote_completo:
+        texto = "Algumas páginas do PDF não foram lidas. O lote está <b>incompleto</b> e não pode ser aprovado nem publicado."
+    elif resumo.lote_aprovado:
+        ap = lote.aprovacao
+        texto = f"Lote aprovado por <b>{_escapar(ap.responsavel)}</b> em {formatar_data_hora(ap.data)}. A planilha tem todos os itens aprovados."
+    elif sem_decisao:
+        incluidos = f"{resultado.incluidos} de {resumo.encontrados}" if resultado is not None else "nenhum"
+        texto = (
+            f"<b>{sem_decisao} itens ainda não foram decididos.</b> A planilha será uma <b>publicação parcial</b>: "
+            f"só tem os itens aprovados ({incluidos}) e não representa a tabela completa do fornecedor. "
+            "Para a planilha completa, decida todos os itens e aprove o lote."
+        )
+    else:
+        texto = "Todos os itens foram decididos. Aprove o lote para gerar a planilha final."
+    return selo, texto
+
+
+def etapa_exportar(raiz: Path) -> None:
+    sessao = _sessao()
+    lote = sessao.lote
+    resumo = sv.resumo_da_conferencia(lote)
+    st.title("Planilha pronta para baixar")
+    html(chip(lote.documento.nome_arquivo, "info"))
+    if aviso_texto := st.session_state.pop("aviso", None):
+        st.success(aviso_texto)
+    if st.session_state.pop("todas_decididas", False):
+        st.success("Todos os itens foram decididos. A planilha já está atualizada com as suas decisões.")
+    sem_decisao = resumo.aguardando_decisao
+    resultado, erro = _planilha_aprovada(sessao)
+    aguarda_aprovacao = resumo.lote_completo and not resumo.lote_aprovado and not sem_decisao
+    st.write("")
+    resumo_col, previa_col = st.columns([1.1, 1], gap="large")
+    with resumo_col:
+        with st.container(key="resumo_export"):
+            selo, texto = _numeros_e_texto_da_exportacao(sessao, resumo, resultado)
+            html(resumo_da_exportacao(
+                (("Itens encontrados", resumo.encontrados), ("Itens aprovados", resumo.confirmados),
+                 ("Itens rejeitados", resumo.rejeitados), ("Sem decisão", sem_decisao)),
+                selo, texto,
+            ))  # fmt: skip
+            if aguarda_aprovacao:
+                _campo_de_nome()
+                if st.button("Aprovar o lote", type="primary", key="aprovar_lote"):
+                    nova = _executar(lambda: sv.aprovar_o_lote(sessao, _responsavel(), ""))
+                    if nova is not None:
+                        _atualizar_sessao(nova)
+                        st.rerun()
+                st.caption("Todos os itens estão na planilha, mas ela só deixa de ser parcial depois que o lote for aprovado.")
             if resultado is not None:
-                st.session_state.setdefault("exportacao", {})["publicacao"] = resultado
-        resultado = st.session_state.get("exportacao", {}).get("publicacao")
-        if resultado:
-            html(chip("INTEGRAL" if resultado.integral else "PARCIAL", "ok" if resultado.integral else "atencao"))
-            _baixar(f"Baixar publicação {'integral' if resultado.integral else 'PARCIAL'}", resultado.arquivo, "baixar_pub")
+                _baixar("Baixar planilha Excel", resultado.arquivo, "baixar_planilha", primario=not aguarda_aprovacao)
+            if sem_decisao and resumo.lote_completo:
+                st.button("← Voltar para a conferência", on_click=_ir_para_etapa, args=(1,), key="voltar_conferir")
+        if resultado is None:
+            html(aviso(
+                f"Ainda não há planilha aprovada para baixar: {_escapar(erro or '')}. Você pode baixar a planilha de conferência, "
+                "que lista todos os itens e <b>não é uma planilha aprovada</b>.", "atencao", ja_seguro=True,
+            ))
+            cache = st.session_state.setdefault("exportacao", {})
+            if "conferencia" not in cache:
+                cache["conferencia"] = _executar(lambda: sv.gerar_conferencia(sessao))
+            if cache.get("conferencia"):
+                _baixar("Baixar planilha de conferência", cache["conferencia"], "baixar_conferencia")
+    with previa_col:
+        if resultado is not None:
+            with st.container(key="previa"):
+                linhas, total = sv.previa_da_planilha(resultado.arquivo)
+                rodape = (
+                    f"A aba Tabela de preços tem {total} linha(s)." if total <= len(linhas)
+                    else f"Mostrando {len(linhas)} de {total} linhas da aba Tabela de preços."
+                )
+                rodape += " A planilha também traz as abas Condições comerciais e Conferência, para rastrear cada preço."
+                html(previa_da_planilha(resultado.arquivo.name, linhas, rodape))
+
+    with st.expander("Opções da planilha"):
+        sugerida = sv.data_sugerida_de_publicacao(lote, date.today())
+        st.date_input("Data de referência da planilha", value=sugerida, format="DD/MM/YYYY", key="data_publicacao", help="Só entram os itens aprovados e válidos nesta data.")
+        st.caption("Planilha de conferência: lista todos os itens, com alertas e evidências, para quem confere. Nunca é uma planilha aprovada.")
+        cache = st.session_state.setdefault("exportacao", {})
+        if st.button("Gerar planilha de conferência", key="gerar_conferencia"):
+            cache["conferencia"] = _executar(lambda: sv.gerar_conferencia(sessao))
+        if cache.get("conferencia") and resultado is not None:
+            _baixar("Baixar planilha de conferência (não aprovada)", cache["conferencia"], "baixar_conferencia_extra", primario=False)
+    _painel_tecnico(sessao)
     st.divider()
-    st.subheader("Aprovação do lote")
-    _lead("O lote só é aprovado quando todo registro tem decisão humana, não há alerta crítico pendente e todas as páginas foram processadas.")
-    if i.lote_aprovado:
-        st.success("Lote já aprovado.")
-        return
-    with st.form("aprovar_lote", clear_on_submit=True):
-        obs = st.text_input("Observação (opcional)")
-        if st.form_submit_button("Aprovar o lote", disabled=i.aguardando_decisao > 0 or not i.lote_completo):
-            nova = _executar(lambda: sv.aprovar_o_lote(sessao, st.session_state.get("responsavel", ""), obs))
-            if nova is not None:
-                _atualizar_sessao(nova)
-                st.session_state["aviso"] = "Lote aprovado e gravado em decisoes.jsonl."
-                st.rerun()
-    if i.aguardando_decisao:
-        st.caption(f"{i.aguardando_decisao} registro(s) ainda sem decisão: o botão fica desabilitado até a conferência terminar.")
+    st.button("Processar outro documento", on_click=_recomecar, key="processar_outro")
 
 
 # --------------------------------------------------------------------------- entrada
 
 
+def _avisos_da_demonstracao() -> None:
+    # Sem faixa fixa no topo (decisão da aprovação visual): o aviso fica na própria tela Importar.
+    if st.session_state.get("demonstracao") and not _publico() and st.session_state.get("etapa", 0) == 0:
+        html(aviso_de_demonstracao("Modo demonstração: documentos inventados, com a leitura já salva. Nenhuma chamada à IA é feita."))
+
+
+def _rodape(raiz: Path) -> None:
+    if st.session_state.get("demonstracao"):
+        st.write("")
+        if st.button("Reiniciar demonstração", key="reiniciar_demo", type="tertiary", help="Descarta as decisões de teste desta sessão e volta ao início."):
+            sv.preparar_demonstracao(raiz / "demo", _config(raiz).outputs_dir, reiniciar=True)
+            _recomecar()
+            st.rerun()
+
+
 def executar(raiz: Path, publico: bool = False) -> None:
-    st.set_page_config(page_title="PriceFlow", page_icon="▦", layout="wide", initial_sidebar_state="expanded")
+    st.set_page_config(page_title="PriceFlow", page_icon="▦", layout="wide", initial_sidebar_state="collapsed")
     aplicar_tema()
     if publico:
         sv.ativar_modo_publico()
         st.session_state["publico"] = True
         st.session_state["demonstracao"] = True
-    if destino := st.session_state.pop("destino", None):
-        st.session_state["tela"] = destino
-    st.session_state.setdefault("tela", TELAS[0])
+    if (destino := st.session_state.pop("destino", None)) is not None:
+        st.session_state["etapa"] = destino
+    if (visao := st.session_state.pop("visao_destino", None)) is not None:
+        st.session_state["visao"] = visao
+    st.session_state.setdefault("etapa", 0)
     st.session_state.setdefault("responsavel", "")
-    _barra_lateral(raiz)
-    if _publico():
-        _aviso_publico()
-    tela = st.session_state["tela"]
-    if tela == TELAS[0]:
-        tela_importacao(raiz)
-    elif tela == TELAS[1]:
-        tela_painel()
-    elif tela == TELAS[2]:
-        tela_conferencia()
-    elif tela == TELAS[3]:
-        tela_agrupada()
-    elif tela == TELAS[4]:
-        tela_tabela()
-    else:
-        tela_exportacao()
+    st.session_state.setdefault("adiados", [])
+    etapa = st.session_state["etapa"]
+    if etapa > 0 and _sessao() is None:
+        etapa = st.session_state["etapa"] = 0
+    html(topo(etapa))
+    _avisos_da_demonstracao()
+    (etapa_importar, etapa_conferir, etapa_exportar)[etapa](raiz)
+    _rodape(raiz)
