@@ -114,7 +114,7 @@ confirmação. Dependências e licenças: [docs/dependencias_e_licencas.md](docs
 envio de PDF. A leitura paga pública é opt-in e só existe quando quem administra liga os **Secrets** do painel (modelo em
 `.streamlit/secrets.toml.example`; o arquivo real é ignorado pelo Git e **a chave nunca vai para o repositório**):
 
-- `PRICEFLOW_LEITURA_PUBLICA = "1"`, `PRICEFLOW_AI_PROVIDER`, `PRICEFLOW_AI_MODEL` e `PRICEFLOW_AI_API_KEY`;
+- `PRICEFLOW_LEITURA_PUBLICA = "1"`, `PRICEFLOW_AI_PROVIDER`, `PRICEFLOW_AI_MODEL` e `PRICEFLOW_AI_API_KEY` (mais `PRICEFLOW_AI_WORKSPACE_ID`, se a chave não for restrita a um workspace);
 - `PRICEFLOW_CODIGO_DE_ACESSO` (recomendado): sem ele qualquer visitante pode gastar o crédito;
 - limites no servidor: estimativa e confirmação antes de cada leitura, até 5 MB e 30 páginas por PDF, 2 leituras por visita, teto
   por visita (`PRICEFLOW_MAX_CUSTO_USD`, padrão US$ 1,00) e teto global desde que o app subiu (`PRICEFLOW_TETO_GLOBAL_PUBLICO_USD`,
