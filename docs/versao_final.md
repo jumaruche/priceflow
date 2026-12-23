@@ -1,6 +1,6 @@
 # Versão final e resultados dos testes
 
-**Data do registro:** 22/12/2026, atualizado em 23/12/2026 (revisão documental final). **Versão do pacote:** `0.1.0` (`pyproject.toml`). **Escopo funcional congelado** para a entrega: depois deste registro só há revisão de documentos, nunca nova funcionalidade nem alteração de `src/`.
+**Data do registro:** 22/12/2026, atualizado em 23/12/2026 (revisão documental final e incorporação da conferência humana de 46 min). **Versão do pacote:** `0.1.0` (`pyproject.toml`). **Escopo funcional congelado** para a entrega: depois deste registro só há revisão de documentos, nunca nova funcionalidade nem alteração de `src/`.
 
 ## 1. Identificação
 
@@ -45,7 +45,8 @@ Arquivos candidatos a rastreamento copiados para uma pasta nova e `pytest` execu
 | Registros `consistente` / `pendente` / `aprovado` | 72 / 32 / **0** (`consistente` não é `aprovado`: nenhuma pessoa decidiu sobre registros do case) |
 | Custo da execução do case | US$ 0,240648 (1 chamada; por tabela de preços, não é a fatura) |
 | Custo acumulado do projeto | US$ 0,416232 (5 registros em `outputs/custos.jsonl`) |
-| Latência de API do case | 95,33 s |
+| Latência de API do case | 95,33 s (espera da máquina; não é tempo humano) |
+| Conferência humana | 46 min (informado por uma pessoa, uma sessão; **não** é aprovação formal: 0 `aprovado`; escopo da sessão não registrado) |
 
 O gabarito foi anotado com assistência de IA e **não tem conferência humana independente**: os números medem concordância, não acurácia certificada, e os quatro documentos avaliados não são amostras cegas.
 
@@ -55,4 +56,4 @@ O gabarito foi anotado com assistência de IA e **não tem conferência humana i
 
 ## 6. O que **não foi medido**
 
-Tempo de trabalho humano manual e assistido; economia (a [estimativa de impacto operacional](estimativa_impacto_operacional.md) é uma **projeção** com hipóteses, não um resultado); desempenho em documentos novos (sem amostra cega); variância entre execuções; integral × blocos (E2 não autorizado); desempenho com a API na interface ao vivo; custo conforme a fatura; comportamento com documento adversarial; a suíte atual em Python 3.12.
+Tempo do processo manual e das etapas assistidas além da conferência (a conferência levou 46 min, informada, uma pessoa); economia (a [estimativa de impacto operacional](estimativa_impacto_operacional.md) é uma **projeção** com hipóteses, não um resultado); desempenho em documentos novos (sem amostra cega); variância entre execuções; integral × blocos (E2 não autorizado); desempenho com a API na interface ao vivo; custo conforme a fatura; comportamento com documento adversarial; a suíte atual em Python 3.12.

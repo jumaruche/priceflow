@@ -2,8 +2,9 @@
 
 Escrito para: a pessoa que vai executar a medição e quem vai interpretá-la (gestor técnico e analista responsável).
 
-**Situação: nada foi medido.** Nenhum tempo humano existe neste projeto. O tempo anterior da empresa (processo manual real)
-também **não foi estimado**. Este roteiro só prepara a medição; quem executa é uma **pessoa**, não o assistente de IA
+**Situação: este roteiro não foi executado.** Existe só um tempo informado fora do protocolo: uma conferência humana de 46 min
+(uma pessoa, uma sessão, escopo não registrado). O tempo do processo manual real da empresa **não foi cronometrado**; o valor
+usado nas projeções (98 min) é uma estimativa. Este roteiro só prepara a medição; quem executa é uma **pessoa**, não o assistente de IA
 nem qualquer script que simule tempo.
 
 > **Como os resultados devem ser chamados:** "experimento controlado, executado por uma pessoa em condição de teste".

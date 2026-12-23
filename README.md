@@ -58,7 +58,7 @@ O PDF do case não acompanha o repositório.
 Escopo funcional **congelado** para a entrega. Código publicado como repositório público; **nenhuma implantação** da aplicação foi feita. Nenhum registro do PDF do case foi
 aprovado por pessoa. A avaliação (`python -m evaluation avaliar`) mede **concordância** com um gabarito
 anotado com assistência de IA, sem conferência humana independente confirmada: não é acurácia certificada,
-e os quatro documentos avaliados já não são amostras cegas. O tempo de trabalho humano **não foi medido**: a economia de tempo em [docs/estimativa_impacto_operacional.md](docs/estimativa_impacto_operacional.md) é uma **projeção com hipóteses**, não um resultado.
+e os quatro documentos avaliados já não são amostras cegas. Do trabalho humano há **uma única medição parcial**: a conferência levou **46 minutos** (tempo informado por uma pessoa, uma sessão, sem aprovação formal dos registros). O processo manual e as demais etapas **não foram cronometrados**; a economia projetada em [docs/estimativa_impacto_operacional.md](docs/estimativa_impacto_operacional.md) (44 min por documento, 44,9%) é uma **projeção com hipóteses**, não um resultado observado.
 A interface só orquestra o pipeline; ver [docs/m6_interface.md](docs/m6_interface.md).
 
 | Parte | Estado |
@@ -185,7 +185,7 @@ O PDF de exemplo **não é distribuído** neste repositório. Coloque sua cópia
 | [docs/ferramentas.md](docs/ferramentas.md) · [docs/dependencias_e_licencas.md](docs/dependencias_e_licencas.md) | ferramentas, licenças |
 | [docs/m6_interface.md](docs/m6_interface.md) · [docs/roteiro_demonstracao.md](docs/roteiro_demonstracao.md) | interface; roteiro de demonstração de 5 min |
 | [docs/resumo_executivo.md](docs/resumo_executivo.md) | resumo executivo: problema, papéis da IA, das regras e da pessoa, resultados medidos, economia projetada, limitações, critérios de piloto e próximos passos até o ERP |
-| [docs/estimativa_impacto_operacional.md](docs/estimativa_impacto_operacional.md) | **projeção** de economia de tempo e custo (hipóteses separadas do medido), sensibilidade e fórmula de benefício líquido |
+| [docs/estimativa_impacto_operacional.md](docs/estimativa_impacto_operacional.md) | **projeção** de economia de tempo e custo, atualizada com a conferência humana de 46 min (medido, informado); estimado separado do medido, sensibilidade e fórmula de benefício líquido |
 | [docs/auditoria_seguranca_repositorio.md](docs/auditoria_seguranca_repositorio.md) · [docs/auditoria_dependencias.md](docs/auditoria_dependencias.md) | auditoria antes do repositório; vulnerabilidades das dependências (pip-audit) |
 | [docs/versao_final.md](docs/versao_final.md) | versão, resultados dos testes e estado do repositório |
 | [docs/apresentacao/INSUMOS.md](docs/apresentacao/INSUMOS.md) | mapa de documentos e capturas para a apresentação |

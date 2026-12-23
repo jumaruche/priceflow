@@ -51,7 +51,7 @@ Alterações no pipeline: gancho opcional de progresso (`processar_pdf(..., prog
    *processada agora*, *recuperada de execução anterior* ou *demonstração*.
 2. **Painel operacional.** Indicadores calculados dos resultados reais: extraídos, consistentes,
    pendentes, aprovados, rejeitados, alertas por categoria, custo, latência (API e local) e
-   evidências verificadas. Tempo humano: "não medido".
+   evidências verificadas. Tempo humano: "não medido" (a interface não cronometra a conferência).
 3. **Conferência lado a lado.** Página do PDF com a evidência destacada, dados estruturados,
    evidência com origem (indicada pela IA / verificada automaticamente / confirmada por pessoa),
    alertas, preço impresso e reconciliado, condições e vigências. Aprovar, rejeitar, editar,
@@ -123,7 +123,7 @@ Em `docs/m6_capturas/` (modo demonstração, dados inventados, pessoa fictícia)
   tela). Os componentes nativos do Streamlit (envio de arquivo) aparecem em inglês.
 - Os documentos de demonstração são inventados e passaram pela v3 desenhada após ver os
   gabaritos: não são amostras cegas, e o que mostram não prova generalização.
-- Tempo humano de conferência: não medido. Conferência humana independente do gabarito: não
+- Tempo humano de conferência: a interface não o mede nem o registra; há uma medição informada fora dela (46 min, uma pessoa). Conferência humana independente do gabarito: não
   confirmada. Verificado só no Windows e no Chromium (Playwright).
 - A tabela consolidada não tem exportação CSV própria (use a planilha de conferência).
 - O teste automatizado não simula a seleção de linha na tabela; a seleção foi verificada no navegador.
