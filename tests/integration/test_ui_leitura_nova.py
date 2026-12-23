@@ -91,4 +91,5 @@ def test_custo_acima_do_teto_bloqueia_e_nao_chama_nada(dubles):
     botao(at, "Processar tabela").click().run()
     assert chamadas["processar"] == []
     assert "passa do limite" in texto_visivel(at)
+    assert "até US$" in " ".join(e.value for e in at.error) and "(US$" in " ".join(e.value for e in at.error)  # mostra os dois valores
     assert not any(c.key == "confirma_gasto" for c in at.checkbox)

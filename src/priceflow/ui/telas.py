@@ -300,7 +300,10 @@ def _ler_com_ia(pdf: Path, config: Configuracao) -> None:
         return
     est = guardada[1]
     if not est.cabe_no_teto:
-        st.error("O custo estimado passa do limite configurado, então o processamento está bloqueado. Fale com quem administra o PriceFlow.")
+        st.error(
+            f"O custo estimado (até {formatar_usd(est.pior_caso_usd)}) passa do limite configurado "
+            f"({formatar_usd(est.teto_usd)}), então o processamento está bloqueado. Fale com quem administra o PriceFlow."
+        )
         return
     html(custo_estimado(formatar_usd(est.pior_caso_usd), formatar_usd(est.teto_usd)))
     confirmado = st.checkbox(f"Confirmo o custo de até {formatar_usd(est.pior_caso_usd)}", key="confirma_gasto")
