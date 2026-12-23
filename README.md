@@ -103,10 +103,25 @@ Sem o golden dataset em `tests/golden/`, dois testes ficam marcados como *skippe
 .venv\Scripts\python -m streamlit run app.py
 ```
 
-A interface **não tem login** e escuta só em `localhost`. Sem chave de API: ative **Modo demonstração** na barra lateral (três execuções armazenadas de
+A interface **não tem login**. Localmente, rode com `--server.address localhost --server.maxUploadSize 25` (a configuração do repositório é a da hospedagem pública). Sem chave de API: ative **Modo demonstração** na barra lateral (três execuções armazenadas de
 documentos inventados, trabalhadas numa cópia em `outputs/_demonstracao/`). Informe o nome em
 "Responsável pela conferência" para decidir. Extração ao vivo exige `.env`, estimativa de custo e
 confirmação. Dependências e licenças: [docs/dependencias_e_licencas.md](docs/dependencias_e_licencas.md).
+
+### Demonstração pública e leitura paga (Streamlit Community Cloud)
+
+`app_publico.py` é o ponto de entrada da hospedagem. Por padrão é **só demonstração**: três documentos inventados, sem chave e sem
+envio de PDF. A leitura paga pública é opt-in e só existe quando quem administra liga os **Secrets** do painel (modelo em
+`.streamlit/secrets.toml.example`; o arquivo real é ignorado pelo Git e **a chave nunca vai para o repositório**):
+
+- `PRICEFLOW_LEITURA_PUBLICA = "1"`, `PRICEFLOW_AI_PROVIDER`, `PRICEFLOW_AI_MODEL` e `PRICEFLOW_AI_API_KEY`;
+- `PRICEFLOW_CODIGO_DE_ACESSO` (recomendado): sem ele qualquer visitante pode gastar o crédito;
+- limites no servidor: estimativa e confirmação antes de cada leitura, até 5 MB e 30 páginas por PDF, 2 leituras por visita, teto
+  por visita (`PRICEFLOW_MAX_CUSTO_USD`, padrão US$ 1,00) e teto global desde que o app subiu (`PRICEFLOW_TETO_GLOBAL_PUBLICO_USD`,
+  padrão US$ 5,00). Esses padrões foram escolhidos sem medição e podem ser mudados nos Secrets.
+- Quando o crédito da conta do provedor acaba, a chamada é recusada pelo provedor e a tela avisa; os exemplos continuam funcionando.
+  O teto global fica na memória do servidor e recomeça quando o app reinicia: **o limite real é o saldo da conta do provedor**.
+- O PDF enviado vai ao provedor de IA e fica numa pasta temporária da visita, apagada ao final da sessão.
 
 ### Executar (linha de comando)
 

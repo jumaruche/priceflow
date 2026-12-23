@@ -7,6 +7,8 @@ login: o nome fica registrado em cada decisão). O PDF original só é lido. Tud
 """
 
 import hashlib
+import os
+import re
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -91,7 +93,8 @@ def _pasta_da_sessao() -> Path:
 
 def _config(raiz: Path) -> Configuracao:
     if _publico():
-        return sv.configuracao_publica(_pasta_da_sessao() / "_demonstracao")
+        subpasta = "_demonstracao" if st.session_state.get("demonstracao") else "leitura"
+        return sv.configuracao_publica(_pasta_da_sessao() / subpasta)
     base = Configuracao()
     if st.session_state.get("demonstracao"):
         return Configuracao(outputs_dir=base.outputs_dir / "_demonstracao")
@@ -153,6 +156,11 @@ def _mensagem_de_erro(erro: Exception) -> str:
         return f"Não foi possível ler este PDF ({erro}). Confira se o arquivo é uma tabela de preços em PDF e tente de novo."
     if isinstance(erro, OrcamentoExcedido):
         return "O custo estimado passa do limite configurado, então o processamento foi bloqueado. Fale com quem administra o PriceFlow."
+    if isinstance(erro, ErroProvedor) and re.search(r"credit|billing|balance|saldo|cr[eé]dito", str(erro), re.I):
+        return (
+            "O crédito usado pela leitura automática acabou ou o serviço recusou o uso por saldo. Nada foi publicado. "
+            "Use os exemplos de demonstração e avise quem administra o PriceFlow."
+        )
     if isinstance(erro, ErroProvedor):
         return f"O serviço de leitura não respondeu ({erro}). Tente de novo em alguns minutos; nada foi publicado."
     if isinstance(erro, ErroPipeline):
@@ -215,7 +223,34 @@ def _importar_exemplo(raiz: Path, config: Configuracao) -> None:
             st.rerun()
 
 
+def _acesso_publico_liberado() -> bool:
+    """Código de acesso opcional da leitura pública. Sem código configurado, o envio já está liberado."""
+    if not sv.codigo_de_acesso_exigido() or st.session_state.get("acesso_liberado"):
+        return True
+    with st.form("codigo_de_acesso", clear_on_submit=False):
+        digitado = st.text_input("Código de acesso", type="password", help="Peça a quem administra o PriceFlow.")
+        if st.form_submit_button("Liberar o envio de PDF"):
+            if sv.codigo_de_acesso_confere(digitado):
+                st.session_state["acesso_liberado"] = True
+                st.rerun()
+            st.error("Código incorreto.")
+    return False
+
+
+def _aviso_da_leitura_publica() -> None:
+    html(aviso(
+        "<b>Antes de enviar:</b> o PDF é enviado ao serviço de IA para leitura e fica numa pasta temporária desta sessão, "
+        f"apagada ao final. Envie só documentos que podem ser compartilhados. Limites: até {sv.MAX_PDF_MB_PUBLICO} MB e "
+        f"{sv.MAX_PAGINAS_PUBLICO} páginas, {sv.leituras_por_sessao()} leitura(s) por visita e um limite total de uso da "
+        "demonstração. Quando ele acaba, a leitura para e os exemplos continuam funcionando.", "atencao", ja_seguro=True,
+    ))
+
+
 def _importar_pdf(raiz: Path, config: Configuracao) -> None:
+    if _publico():
+        if not _acesso_publico_liberado():
+            return
+        _aviso_da_leitura_publica()
     _lead("Envie o PDF do fornecedor. Antes de ler, mostramos a estimativa de custo e você decide se continua.")
     enviado = st.file_uploader("PDF da tabela de preços", type=["pdf"], key="upload", label_visibility="collapsed")
     if enviado is None:
@@ -243,11 +278,15 @@ def _ler_com_ia(pdf: Path, config: Configuracao) -> None:
     try:
         provedor = criar_provedor(config)
     except ErroProvedor:
+        onde = "nesta demonstração" if _publico() else "neste computador"
         html(aviso(
-            "A leitura automática ainda não está configurada neste computador. Peça a quem instalou o PriceFlow para "
+            f"A leitura automática ainda não está configurada {onde}. Peça a quem administra o PriceFlow para "
             "configurá-la, ou use os exemplos de demonstração (opção abaixo).", "atencao",
         ))
         st.button("Processar tabela", type="primary", disabled=True, key="processar_sem_provedor")
+        return
+    if _publico() and st.session_state.get("leituras_pagas", 0) >= sv.leituras_por_sessao():
+        st.warning("Você já usou as leituras disponíveis nesta visita. Os exemplos de demonstração continuam disponíveis.")
         return
     guardada = st.session_state.get("estimativa")
     if not guardada or guardada[0] != str(pdf):
@@ -266,8 +305,12 @@ def _ler_com_ia(pdf: Path, config: Configuracao) -> None:
     html(custo_estimado(formatar_usd(est.pior_caso_usd), formatar_usd(est.teto_usd)))
     confirmado = st.checkbox(f"Confirmo o custo de até {formatar_usd(est.pior_caso_usd)}", key="confirma_gasto")
     if st.button("Processar tabela", type="primary", disabled=not confirmado, key="extrair"):
+        if _publico():  # conta a tentativa já na saída: falha também pode custar
+            st.session_state["leituras_pagas"] = st.session_state.get("leituras_pagas", 0) + 1
         with st.spinner("Lendo a tabela… isto pode levar alguns minutos."):
-            sessao = _executar(lambda: sv.processar_ao_vivo(pdf, provedor, config, custo_confirmado=confirmado, data_referencia=None))
+            sessao = _executar(lambda: sv.processar_ao_vivo(
+                pdf, provedor, config, custo_confirmado=confirmado, data_referencia=None, pior_caso_usd=est.pior_caso_usd,
+            ))
         if sessao is not None:
             _abrir(sessao)
             st.rerun()
@@ -311,10 +354,10 @@ def etapa_importar(raiz: Path) -> None:
                 _importar_exemplo(raiz, config)
             else:
                 _importar_pdf(raiz, config)
-            if not _publico():
+            if not _publico() or sv.leitura_publica_ativa():
                 st.toggle(
                     "Usar os exemplos de demonstração", value=demonstracao, key="usar_exemplos",
-                    on_change=_alternar_exemplos, help="Abre tabelas inventadas com a leitura já salva: sem chave de API e sem custo.",
+                    on_change=_alternar_exemplos, help="Abre tabelas inventadas com a leitura já salva: sem custo.",
                 )
         with desenho:
             html(ilustracao())
@@ -929,13 +972,28 @@ def _rodape(raiz: Path) -> None:
             st.rerun()
 
 
+def _carregar_segredos_da_hospedagem() -> None:
+    """Passa os Secrets da hospedagem (`PRICEFLOW_*`) para o ambiente do processo, sem sobrescrever o que já existe.
+
+    Os valores nunca são lidos de arquivo do repositório nem mostrados na tela.
+    """
+    try:
+        for nome in list(st.secrets):
+            valor = st.secrets[nome]
+            if str(nome).startswith("PRICEFLOW_") and isinstance(valor, (str, int, float)):
+                os.environ.setdefault(str(nome), str(valor))
+    except Exception:  # noqa: BLE001 - sem Secrets configurados (execução local): nada a carregar
+        return
+
+
 def executar(raiz: Path, publico: bool = False) -> None:
     st.set_page_config(page_title="PriceFlow", page_icon="▦", layout="wide", initial_sidebar_state="collapsed")
     aplicar_tema()
     if publico:
+        _carregar_segredos_da_hospedagem()
         sv.ativar_modo_publico()
         st.session_state["publico"] = True
-        st.session_state["demonstracao"] = True
+        st.session_state.setdefault("demonstracao", True)
     if (destino := st.session_state.pop("destino", None)) is not None:
         st.session_state["etapa"] = destino
     if (visao := st.session_state.pop("visao_destino", None)) is not None:

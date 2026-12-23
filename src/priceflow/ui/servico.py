@@ -13,11 +13,13 @@ Três origens de execução, sempre rotuladas na tela:
 """
 
 import hashlib
+import hmac
 import json
 import os
 import re
 import shutil
 import tempfile
+import threading
 import time
 import weakref
 from collections import Counter
@@ -241,10 +243,21 @@ def preparar_demonstracao(origem: Path, destino: Path, *, reiniciar: bool = Fals
 
 # ------------------------------------------------------------------ hospedagem pública
 #
-# A hospedagem pública (`app_publico.py`) roda só em modo demonstração: sem chave de API, sem
+# A hospedagem pública (`app_publico.py`) roda em modo demonstração: sem chave de API, sem
 # extração ao vivo, sem envio de PDF arbitrário, e com uma pasta temporária EXCLUSIVA por visitante.
+# A leitura paga pública é uma EXCEÇÃO deliberada: só existe quando quem administra a hospedagem
+# liga `PRICEFLOW_LEITURA_PUBLICA=1` nos Secrets, junto com a chave. A chave vem só do ambiente da
+# hospedagem (nunca do código, do `.env` ou do Git) e o gasto tem tetos no servidor.
 
 MODO_PUBLICO_ENV = "PRICEFLOW_MODO_PUBLICO"
+LEITURA_PUBLICA_ENV = "PRICEFLOW_LEITURA_PUBLICA"  # liga a leitura paga na hospedagem pública
+CODIGO_DE_ACESSO_ENV = "PRICEFLOW_CODIGO_DE_ACESSO"  # opcional: sem ele, qualquer visitante pode enviar PDF
+TETO_GLOBAL_ENV = "PRICEFLOW_TETO_GLOBAL_PUBLICO_USD"
+LEITURAS_POR_SESSAO_ENV = "PRICEFLOW_LEITURAS_POR_SESSAO"
+TETO_GLOBAL_PADRAO_USD = Decimal("5.00")  # escolha de projeto, ajustável nos Secrets; não é medida
+LEITURAS_POR_SESSAO_PADRAO = 2
+MAX_PDF_MB_PUBLICO = 5
+MAX_PAGINAS_PUBLICO = 30
 _VERDADEIROS = frozenset({"1", "true", "sim", "yes", "on"})
 IDADE_MAXIMA_DE_PASTA_S = 6 * 3600
 
@@ -258,14 +271,99 @@ def ativar_modo_publico() -> None:
     os.environ[MODO_PUBLICO_ENV] = "1"
 
 
+def leitura_publica_ativa() -> bool:
+    """Leitura paga liberada na hospedagem pública: modo público + opt-in explícito + chave no ambiente."""
+    return (
+        modo_publico()
+        and os.environ.get(LEITURA_PUBLICA_ENV, "").strip().lower() in _VERDADEIROS
+        and bool(os.environ.get("PRICEFLOW_AI_API_KEY", "").strip())
+    )
+
+
+def codigo_de_acesso_exigido() -> bool:
+    return bool(os.environ.get(CODIGO_DE_ACESSO_ENV, "").strip())
+
+
+def codigo_de_acesso_confere(digitado: str) -> bool:
+    """Comparação em tempo constante. Sem código configurado, ninguém é liberado por aqui."""
+    esperado = os.environ.get(CODIGO_DE_ACESSO_ENV, "").strip()
+    return bool(esperado) and hmac.compare_digest(digitado.strip().encode(), esperado.encode())
+
+
+def leituras_por_sessao() -> int:
+    try:
+        return max(0, int(os.environ.get(LEITURAS_POR_SESSAO_ENV, "").strip() or LEITURAS_POR_SESSAO_PADRAO))
+    except ValueError:
+        return LEITURAS_POR_SESSAO_PADRAO
+
+
+def teto_global_publico() -> Decimal:
+    try:
+        return Decimal(os.environ.get(TETO_GLOBAL_ENV, "").strip() or TETO_GLOBAL_PADRAO_USD)
+    except ArithmeticError:
+        return TETO_GLOBAL_PADRAO_USD
+
+
+_TRAVA_DO_ORCAMENTO = threading.Lock()
+
+
+def _arquivo_do_orcamento() -> Path:
+    return Path(tempfile.gettempdir()) / "priceflow_orcamento_publico.json"
+
+
+def gasto_global_publico() -> Decimal:
+    """Gasto acumulado (reservado ou medido) pelas leituras públicas desde que o servidor subiu."""
+    try:
+        return Decimal(json.loads(_arquivo_do_orcamento().read_text(encoding="utf-8"))["gasto_usd"])
+    except (OSError, ValueError, KeyError, ArithmeticError):
+        return Decimal(0)
+
+
+def _gravar_gasto(valor: Decimal) -> None:
+    arquivo = _arquivo_do_orcamento()
+    temporario = arquivo.with_suffix(".tmp")
+    temporario.write_text(json.dumps({"gasto_usd": str(max(valor, Decimal(0)))}), encoding="utf-8")
+    temporario.replace(arquivo)
+
+
+def reservar_gasto_publico(pior_caso_usd: Decimal) -> None:
+    """Reserva o pior caso no orçamento global ANTES da chamada paga; recusa se passar do teto."""
+    with _TRAVA_DO_ORCAMENTO:
+        gasto, teto = gasto_global_publico(), teto_global_publico()
+        if gasto + pior_caso_usd > teto:
+            raise ErroInterface(
+                "o limite de uso da leitura automática nesta demonstração foi atingido. Use os exemplos de demonstração "
+                "ou peça a quem administra o PriceFlow para ampliar o limite"
+            )
+        _gravar_gasto(gasto + pior_caso_usd)
+
+
+def acertar_gasto_publico(reservado_usd: Decimal, real_usd: Decimal | None) -> None:
+    """Troca a reserva pelo custo medido, quando conhecido e menor. Sem medida, a reserva fica (conservador)."""
+    if real_usd is None or real_usd >= reservado_usd:
+        return
+    with _TRAVA_DO_ORCAMENTO:
+        _gravar_gasto(gasto_global_publico() - reservado_usd + real_usd)
+
+
 def exigir_modo_local(acao: str) -> None:
-    """Recusa, no servidor, o que gera custo ou aceita arquivo de terceiros na hospedagem pública."""
-    if modo_publico():
+    """Recusa, no servidor, o que gera custo ou aceita arquivo de terceiros na hospedagem pública.
+
+    A leitura paga pública ligada pelos Secrets (`leitura_publica_ativa`) é a única exceção.
+    """
+    if modo_publico() and not leitura_publica_ativa():
         raise ErroInterface(f"{acao} está desativado nesta demonstração pública (sem chave de API e sem envio de arquivos)")
 
 
 def configuracao_publica(outputs_dir: Path) -> Configuracao:
-    """Configuração da demonstração pública: ignora `.env` e qualquer chave do ambiente."""
+    """Configuração da demonstração pública: ignora `.env` e, salvo a leitura pública ligada, qualquer chave.
+
+    Com a leitura pública ligada a chave vem só do ambiente da hospedagem, e o PDF e as páginas têm limites menores.
+    """
+    if leitura_publica_ativa():
+        return Configuracao(  # type: ignore[call-arg]
+            _env_file=None, outputs_dir=outputs_dir, max_pdf_mb=MAX_PDF_MB_PUBLICO, max_paginas=MAX_PAGINAS_PUBLICO
+        )
     return Configuracao(_env_file=None, ai_api_key=None, ai_workspace_id=None, outputs_dir=outputs_dir)  # type: ignore[call-arg]
 
 
@@ -332,6 +430,7 @@ def estimar(pdf: Path, provedor: ProvedorIA, config: Configuracao) -> Estimativa
 def processar_ao_vivo(
     pdf: Path, provedor: ProvedorIA, config: Configuracao, *, custo_confirmado: bool,
     data_referencia: date | None = None, forcar: bool = False, progresso: Progresso | None = None,
+    pior_caso_usd: Decimal | None = None,
 ) -> Sessao:  # fmt: skip
     """Extrai com a API. Só roda com a confirmação do gasto; usa o teto e o registro de custos.
 
@@ -341,7 +440,14 @@ def processar_ao_vivo(
     exigir_modo_local("a extração com a API")
     if not custo_confirmado:
         raise ErroInterface("confirme o gasto estimado antes de chamar a API")
+    publica = modo_publico()
+    if publica:  # no servidor: sem estimativa não há reserva, e sem reserva não há chamada
+        if pior_caso_usd is None:
+            raise ErroInterface("a estimativa de custo é obrigatória na leitura pública")
+        reservar_gasto_publico(pior_caso_usd)
     resultado = processar_pdf(pdf, provedor, config, data_referencia, forcar, progresso=progresso)
+    if publica and pior_caso_usd is not None:
+        acertar_gasto_publico(pior_caso_usd, Decimal(0) if resultado.reutilizou_resposta else resultado.lote.execucao.custo_usd if resultado.lote.execucao else None)
     return Sessao(
         config=config, caminho_pdf=pdf, documento=ingerir_pdf(pdf, config), lote=resultado.lote,
         pasta=resultado.pasta, origem=Origem.ARMAZENADA if resultado.reutilizou_resposta else Origem.AO_VIVO,

@@ -15,11 +15,11 @@ weight = "400 800"
 # CONFIGURACAO-DA-HOSPEDAGEM-PUBLICA (só existe na branch `deploy-publico`; NÃO vai para a `main`).
 # A hospedagem pública escolhe endereço e porta; por isso `address` não é fixado aqui. A `main` mantém
 # `address = "localhost"` para a versão local. A proteção contra XSRF e CORS do Streamlit fica LIGADA
-# (padrão), e o envio de arquivos fica desativado no servidor (`app_publico.py`).
+# (padrão), e o envio de arquivos só existe se a leitura pública for ligada nos Secrets (`app_publico.py`; limite de 5 MB).
 headless = true
 # Serve a pasta `static/` (fonte Plus Jakarta Sans, licença OFL) junto com o app: sem serviço externo.
 enableStaticServing = true
-maxUploadSize = 1
+maxUploadSize = 5
 
 [browser]
 gatherUsageStats = false
